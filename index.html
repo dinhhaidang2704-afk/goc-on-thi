@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Góc ôn thi · Học phần</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e36;--muted:#576d76;--line:#dce5e6;--teal:#086e60;--mint:#e1f5ee}
+body{margin:0;background:#f6f8f9;color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;font-weight:600;padding:10px 15px;border-radius:10px;display:inline-flex;gap:9px;align-items:center;justify-content:center}
+button:hover:not(:disabled){background:#e7efef}
+button:focus-visible,summary:focus-visible{outline:3px solid #df9520}
+svg{width:20px;height:20px;flex:none}
+.shell{max-width:1480px;margin:auto;display:grid;grid-template-columns:280px minmax(0,1fr)}
+aside{background:white;border-right:1px solid var(--line);padding:30px 20px;min-height:100vh}
+.brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:750;letter-spacing:-.8px;margin:0 8px 34px}
+.brand svg{background:var(--teal);padding:9px;width:42px;height:42px;color:white;border-radius:13px}
+small,.muted{color:var(--muted);font-size:14px}
+.cap{font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:1.5px;color:var(--muted);margin:0 9px 13px}
+#list button,#add{width:100%;justify-content:flex-start;text-align:left;padding:11px 10px;margin-bottom:6px;font-size:15px;overflow-wrap:anywhere}
+#list button[aria-pressed=true]{background:var(--mint);color:#075e51}
+.tile{font-size:19px;width:34px;height:34px;border-radius:9px;background:#e2edff;color:#325b9f;display:grid;place-items:center;flex:none}
+#list button:nth-child(3n+1) .tile{background:#c5edde;color:#09685a}
+#list button:nth-child(3n) .tile{background:#fff0d4;color:#925417}
+#add{color:var(--teal);border:1px dashed #aac8c1;justify-content:center}
+#plan{margin-top:32px;border-top:1px solid var(--line);padding:24px 8px 0}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+progress{width:100%;height:8px;accent-color:var(--teal)}
+main{padding:34px clamp(24px,4vw,68px) 64px;max-width:1110px;width:100%;margin:0 auto;min-width:0}
+.crumb{font-size:14px;font-weight:600;color:var(--muted);display:flex;gap:10px;align-items:center;margin:4px 0 24px}
+.hero{background:#103f40;color:white;position:relative;overflow:hidden;border-radius:22px;padding:32px 36% 32px 32px;min-height:202px;display:flex;flex-direction:column;justify-content:center}
+.hero .cap{margin:0;color:#ace4d4}
+.hero p{color:#d0ebe5;margin:0;font-size:15px}
+h1{font-size:clamp(30px,3.3vw,46px);line-height:1.18;letter-spacing:-1px;margin:10px 0 14px;overflow-wrap:anywhere}
+.hero svg{position:absolute;right:1%;top:3%;width:35%;height:94%}
+nav{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:14px 0 26px}
+nav button{padding:16px 12px;border-radius:0;border-bottom:3px solid transparent;color:var(--muted)}
+nav button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+h2,h3,p{margin:0 0 10px}h2{font-size:23px;letter-spacing:-.5px}h3{font-size:18px}
+article,details{background:white;border:1px solid var(--line);border-radius:16px;margin:14px 0;overflow-wrap:anywhere}
+article,.inside{padding:24px}
+summary{display:flex;gap:14px;align-items:center;font-weight:650;cursor:pointer;padding:20px;list-style:none}
+summary:after{content:'+';margin-left:auto;font-size:22px;color:var(--teal)}
+details[open] summary:after{content:'−'}
+.num{background:var(--mint);color:var(--teal);font-size:14px;padding:6px 10px;border-radius:9px}
+.inside{padding-top:0;color:#344d56}
+.example,pre{background:#f1f7f6;padding:15px 18px;border-radius:10px;margin:16px 0;white-space:pre-wrap;font:inherit}
+pre{font:600 21px/1.55 Cambria,serif;color:#075e51;overflow-wrap:anywhere}
+label{display:flex;align-items:center;gap:9px;font-size:15px;color:var(--teal);font-weight:600;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal);margin:0}
+.primary,.primary:hover:not(:disabled){background:var(--teal);color:white}
+.secondary{color:var(--teal);font-size:14px}
+.answer{display:flex;justify-content:flex-start;text-align:left;border:1px solid var(--line);width:100%;margin:11px 0;font-weight:500}
+.answer:disabled{cursor:default;opacity:1}
+.good{background:var(--mint);border-color:#26967b}
+.bad{background:#fff0eb;border-color:#cb6751}
+dialog{border:0;border-radius:18px;padding:26px;width:min(480px,94%);color:var(--ink)}
+dialog::backdrop{background:#092b3766}
+form label{display:block;margin:12px 0}
+input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #a8b9bd;padding:9px;border-radius:8px;font-weight:400;margin-top:4px;color:var(--ink)}
+textarea{min-height:85px;resize:vertical}
+#body p{white-space:pre-line}
+@media(max-width:850px){
+.shell{display:block}aside{min-height:auto;padding:16px;border:0}.brand{margin:0 0 14px;font-size:20px}.brand svg{width:36px;height:36px;padding:7px}
+aside .cap,.crumb{display:none}#subjects,#list{display:flex;gap:8px}#subjects{overflow:auto}#list button,#add{white-space:nowrap;width:auto;flex:none;padding:7px;font-size:14px}
+#plan{margin:8px 0 0;padding:10px 0 0}main{padding:8px 15px 40px}.hero{padding:24px 28% 24px 20px;min-height:156px}.hero svg{width:27%}.hero p{font-size:13px}
+nav{gap:0;justify-content:space-between;margin-bottom:18px}nav button{padding:12px 4px;font-size:14px;gap:5px}nav svg{width:16px}
+article,summary,.inside{padding:16px}.inside{padding-top:0}h2{font-size:20px}}
+@media(max-width:410px){nav svg,.hero svg{display:none}.hero{padding:20px}}
+.num{white-space:nowrap;flex:none}
+#pick{display:none}
+@media(max-width:850px){
+#pick{display:block;min-width:0;margin:0;font-size:15px;font-weight:600;background:white}
+#list{display:none}
+#add{font-size:0;margin:0;width:44px}
+#add:before{content:"+";font-size:21px}
+#subjects{overflow:visible}
+}
+nav{gap:4px;flex-wrap:wrap}nav button{padding:14px 10px;font-size:15px}
+#practice,#reveal{scroll-margin-top:15px}
+#practice h2{margin:0}
+.modes{display:flex;gap:5px;background:#e7edee;border-radius:12px;padding:5px;margin:15px 0}
+.modes button{flex:1;font-size:15px}
+.modes [aria-pressed=true]{background:white;color:#086e60;box-shadow:0 1px 4px #17372815}
+.pickRC{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px}
+.pickRC select{background:white;margin:0;font-weight:600}
+.paper a,#body article a{font-size:14px;color:var(--teal);text-underline-offset:3px}
+.paper h3{font-size:22px;margin:14px 0 8px}
+.paper details{border:0;background:#f4f7f8;border-radius:10px}
+.paper summary{font-size:15px;padding:9px 16px}
+.paper textarea{margin:9px 0 12px;background:#fcfdfd}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+.step{margin-top:22px;line-height:1.7}
+.step b{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.step p{margin-left:43px}
+.fig{display:flex;background:#f5f8f8;justify-content:center;padding:14px;border-radius:12px}
+.fig svg{width:45%;height:auto;max-height:230px}
+button:disabled{opacity:.52}
+@media(max-width:1130px){nav svg{display:none}nav button{padding:12px 7px;font-size:14px}}
+@media(max-width:600px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0}nav button{font-size:13px;padding:10px 0}.modes button{padding:8px 4px;font-size:13px}.pickRC{display:block}.pickRC select{margin-top:5px}.step p{margin-left:0}.paper h3{font-size:19px}.paper .between{gap:6px}.hero{min-height:130px}}
+@media print{aside,.crumb,.hero,nav,.modes,.pickRC,button,#draft,details,#draftState,#notice,#practice>div:last-child,.paper>label,hr{display:none!important}.shell,main{display:block;max-width:none;margin:0;padding:0}body,article{background:white;color:black;font-size:12pt}.paper{overflow:visible;border:0;padding:0}.step{break-inside:avoid}.step p{margin-left:0}.paper h3{break-after:avoid}}
+
+.sketch{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;background:#f4f8f8;margin:12px 0;padding:8px;break-inside:avoid}
+.sketch svg{width:47%;height:auto;max-height:185px}
+.sketch svg[viewBox^="0 0 440"]{width:96%;max-height:130px}
+#solution .step p{line-height:1.8;font-variant-numeric:tabular-nums}
+@media(max-width:530px){.sketch svg{width:100%}#solution .step p{font-size:15px}}
+
+.rcgrid{overflow:auto;margin:6px 0 9px}.rcgrid table{border-collapse:collapse;width:100%;font-size:.92em}
+.rcgrid td,.rcgrid th{white-space:nowrap;text-align:center;padding:4px;border:1px solid #c9dbd6}
+.rcgrid .lowest{background:#d8eee7;font-weight:700}
+.courseTitle{font-size:14px;margin:15px 0;display:block}.courseTitle select{font-weight:600}
+#body .guide h3{font-size:19px;margin-top:4px}.guide a,.ref a,.fileLink{color:#076355;text-underline-offset:3px;font-weight:600;font-size:14px}
+.guide .inside{line-height:1.72}.guide .inside p{margin:8px 0 14px}.guide .inside b{color:#096658}
+.guide summary{justify-content:start}.guide .row{margin:14px 0;padding-top:13px;border-top:1px solid var(--line)}
+.ref{border:1px solid #dbe6e3;border-radius:12px;padding:16px;margin:10px 0;background:white;overflow-wrap:anywhere}
+.ref strong{display:block;margin:5px 0}.ref p{font-size:15px}.ref .pill{color:#08685b;font-size:13px;font-weight:650}
+.ref button{padding:4px 9px;font-size:14px;color:#0a6359;background:#e5f5ef}
+.ref img{width:100%;height:auto;display:block}
+#filterbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#filterbar button{padding:7px 11px;font-size:14px;background:white;border:1px solid var(--line)}
+#filterbar button[aria-pressed=true]{background:#0b655a;color:white}
+.guide .inside textarea{font-weight:400;min-height:120px}
+#body .guide details{border-color:#cce4db}
+@media(max-width:540px){.guide summary{padding:14px;font-size:15px;gap:8px}.guide .inside{padding:0 14px 16px}.guide .num{padding:4px 6px}.ref{padding:12px}}
+details:not([open])>summary:after{content:"+"}details[open]>summary:after{content:"−"}#examLink{display:flex;align-items:center;gap:12px;padding:12px;background:#e2f4ee;color:#075e51;border-radius:12px;text-decoration:none;font-weight:700;margin:-10px 0 24px}
+#examLink svg{width:25px;height:25px}#examLink small{display:block;font-weight:500;color:#285e55;font-size:13px}
+#examLink:hover{background:#cfece4}#examScreen[hidden],#studyScreen[hidden]{display:none}
+#examScreen{font-variant-numeric:tabular-nums}
+#examScreen h1{font-size:32px}#examScreen a{color:#076356;font-size:14px;font-weight:650}
+#nextExam{background:#103f40;color:white;border-radius:20px;padding:24px;margin:14px 0 22px}
+#nextExam h2{font-size:26px;margin:10px 0}#nextExam p{margin:4px 0}
+#nextExam b{color:#ffe29c}#nextExam small{color:#afe6d6;font-weight:650}
+#examScreen .examRow{display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:16px;align-items:center;margin:10px 0;padding:16px}
+.examRow h3{margin:0 0 4px;font-size:17px}.examRow p{font-size:14px;margin:2px 0}
+.examDate{display:grid;color:#0a685c;gap:3px}.examDate strong{font-size:21px}
+.examRow.next{border:2px solid #188477}.examRow.past{background:#edf1f2}
+.examWarn{color:#963b15;background:#ffead5;border-radius:5px;padding:2px 6px;font-weight:650}
+.examRow button{padding:6px;font-size:14px;color:#076356}
+#examScreen select{width:auto;margin:0;background:white;font-size:14px}
+@media(max-width:850px){#examLink{margin:0 0 8px;padding:9px 12px}#examLink small{display:inline;margin-left:12px}#examScreen{padding-top:18px}}
+@media(max-width:620px){#examScreen .examRow{grid-template-columns:1fr;gap:7px}.examDate{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.examDate strong{font-size:18px}.examRow button{justify-self:start;padding:0}#nextExam{padding:18px}#examScreen h1{font-size:26px}}
+@media print{body:has(#examScreen:not([hidden])) aside,#examScreen button,#examScreen select,#examScreen a{display:none!important}#examScreen .examRow{break-inside:avoid;padding:7px;margin:4px 0}#nextExam{display:none}#examScreen .examRow p{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+<div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4q5-2 10 2 5-4 10-2v15q-5-2-10 2-5-4-10-2Z M12 6v15"/></svg>Góc ôn thi</div>
+<a id="examLink" href="#lich-thi" onclick="if(location.hash==='#lich-thi')examRoute()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M7 2V8M17 2V8M8 15l3 3 5-5"/></svg><span>Lịch thi<small id="examMini"></small></span></a>
+<div class="cap">Môn học</div>
+<div id="subjects"><select id="pick" aria-label="Chọn môn học" onchange="chooseSubject(Number(this.value))"></select><div id="list"></div><button id="add" title="Thêm môn học" aria-label="Thêm môn học">＋ Thêm môn học</button></div>
+<div id="plan"></div>
+</aside>
+<main hidden id="examScreen">
+<div class="between"><button class="secondary" onclick="leaveExams()">← Quay lại ôn tập</button><a href="Lich-thi-01-2027.ics" download>Tải lịch cho điện thoại (.ics)</a></div>
+<h1>Lịch thi · Tháng 1/2027</h1>
+<div id="nextExam"></div><div class="between"><strong>7 học phần · Giờ Việt Nam</strong><select id="examFilter" aria-label="Lọc lịch thi" onchange="examClock()"><option value="all">Tất cả ca thi</option><option value="future">Sắp thi và đang thi</option></select></div>
+<p class="muted">Mỗi ca có hai phòng trong lịch chung. Kiểm tra phòng cá nhân trên Cổng trước khi đi thi.</p>
+<div id="examRows"></div><small>Lịch theo thông tin bạn gửi. Giờ kết thúc tính từ thời lượng thi. Trang không tự đồng bộ với Cổng.</small>
+</main><main id="studyScreen">
+<div class="crumb">Học tập　 /　 Ôn thi cuối kỳ</div>
+<div class="hero">
+<div class="cap" id="tag"></div><h1 id="name"></h1><p id="stats"></p>
+<svg viewBox="0 0 260 180" aria-hidden="true">
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#70b7a8" opacity=".52"/></pattern></defs>
+<rect width="260" height="180" fill="url(#grid)"/>
+<g transform="translate(120 93) rotate(-10)" stroke-linejoin="round">
+<path d="M-88 22L20-5 90 27V45L-18 74-88 40Z" fill="#45b19d"/>
+<path d="M-84 20L22-8 87 24V39L-18 67-84 36Z" fill="#f4e4bd"/>
+<path d="M-88 18L20-9 90 23-18 52Z" fill="#88ddbf"/>
+<path d="M-75-36L15-60 78-26V8L-12 34-75 0Z" fill="#df9c41"/>
+<path d="M-72-33L15-54 74-23V4L-12 29-72-4Z" fill="#fff5df"/>
+<path d="M-77-39L14-64 80-28-12-2Z" fill="#ffd17b"/>
+<path d="M-77-39L-12-2V34L-77 0Z" fill="#f2af53"/>
+<path d="M-42-35L12-50 42-34-12-19Z" fill="#fff1cd"/>
+<path d="M22 7L37 3V36L29 31 22 40Z" fill="#e77552"/>
+</g>
+<path fill="#ffdb86" d="M208 20l4 13 13 4-13 4-4 13-4-13-13-4 13-4ZM31 55l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
+</svg></div>
+<nav id="tabs" aria-label="Nội dung môn học"></nav>
+<div id="body"></div><small id="notice"></small>
+</main></div>
+<dialog id="dialog"><form id="form"><h2 id="title"></h2><div id="fields"></div><div class="between"><button type="button" id="cancel">Hủy</button><button class="primary">Lưu</button></div></form></dialog>
+<script>
+
+
+
+// Mỗi môn gồm lý thuyết, công thức và trắc nghiệm. Đáp án đánh số từ 0.
+const samples=[
+{title:"Kết cấu bê tông cốt thép",icon:"BT",source:"https://iem.ca/pdf/resources/civilengenhandbook.pdf#page=241",parts:[
+[["Hàm lượng cốt thép chịu kéo","Với dầm tiết diện chữ nhật, hàm lượng cốt thép chịu kéo là tỉ số giữa diện tích cốt thép chịu kéo và tích của bề rộng với chiều cao làm việc. Chỉ số này không có đơn vị.","Nếu diện tích thép là 800 mm², bề rộng 200 mm và chiều cao làm việc 400 mm thì hàm lượng là 800 / (200 × 400) = 0,01 = 1%."],
+["Chiều cao làm việc của tiết diện","Chiều cao làm việc d (hay h₀) được đo từ mép bê tông chịu nén ngoài cùng đến trọng tâm nhóm cốt thép chịu kéo.","Dầm cao 500 mm, mép trên chịu nén và trọng tâm thép kéo cách đáy 45 mm. Chiều cao làm việc là 455 mm."]],
+[["Hàm lượng cốt thép chịu kéo","ρ = Aₛ / (b × d)","Aₛ là diện tích thép kéo, b là bề rộng tiết diện chữ nhật và d là chiều cao làm việc. Nhân tỉ số với 100 để biểu diễn theo %."],["Chiều cao làm việc","d = h − a","h là chiều cao toàn bộ. a là khoảng cách từ mép chịu kéo đến trọng tâm nhóm thép kéo."]],
+[["Với Aₛ = 900 mm², b = 200 mm, d = 450 mm, hàm lượng thép bằng bao nhiêu?",["0,1%","1%","2%","10%"],1,"900 / (200 × 450) = 0,01, tương đương 1%."],["Dầm có h = 600 mm và a = 50 mm. Tính d.",["650 mm","600 mm","550 mm","500 mm"],2,"d = h − a = 600 − 50 = 550 mm."]]]},
+{title:"Quản lý dự án và rủi ro",icon:"QL",source:"https://www.pmi.org/-/media/pmi/documents/public/pdf/pmbok-standards/errata-sheet-qas-6th.pdf?v=84dd4da9-0238-44de-b30b-b18fd3e3ebcd#page=19",parts:[
+[["Chi phí kỳ vọng của rủi ro","Khi một sự cố chỉ có hai khả năng là xảy ra hoặc không xảy ra, chi phí kỳ vọng bằng xác suất xảy ra nhân với chi phí phát sinh nếu sự cố xảy ra. Ở đây quy ước chi phí là số dương.","Xác suất giao vật tư chậm là 20%. Nếu giao chậm, chi phí tăng 30 triệu đồng. Chi phí tăng kỳ vọng là 6 triệu đồng."],["So sánh các phương án","Để so sánh theo chi phí kỳ vọng, cộng chi phí phòng ngừa chắc chắn phát sinh với phần chi phí rủi ro còn lại.","Chi 2 triệu để hạ xác suất giao chậm từ 20% xuống 10%. Tổng chi phí tăng kỳ vọng là 2 + 0,1 × 30 = 5 triệu đồng."]],
+[["Chi phí kỳ vọng cho một sự cố","E(C) = p × C","p là xác suất xảy ra. C là chi phí nếu xảy ra. Giả sử chi phí bằng 0 khi sự cố không xảy ra."],["Giá trị tiền tệ kỳ vọng","EMV = Σ pᵢ × Vᵢ","Các kết quả loại trừ lẫn nhau và bao quát mọi khả năng. Tổng xác suất bằng 1. Giữ nhất quán quy ước dấu cho lợi ích và tổn thất."]],
+[["Nguy cơ phát sinh 40 triệu đồng có xác suất 15%. Chi phí kỳ vọng là bao nhiêu?",["6 triệu","15 triệu","25 triệu","40 triệu"],0,"0,15 × 40 = 6 triệu đồng."],["Chi 3 triệu để giảm xác suất tổn thất 20 triệu xuống còn 10%. Tổng chi phí tăng kỳ vọng sau xử lý?",["2 triệu","3 triệu","5 triệu","23 triệu"],2,"3 + 0,1 × 20 = 5 triệu đồng."]]]},
+{title:"Kết cấu thép",icon:"KT",source:"https://ntu.edu.iq/wp-content/uploads/2025/09/Strength-of-Materials-1.pdf#page=37",parts:[
+[["Ứng suất pháp trung bình","Với thanh chịu kéo đúng tâm, ứng suất pháp trung bình trên mặt cắt ngang bằng lực dọc chia cho diện tích mặt cắt. Khi dùng N và mm², kết quả tính bằng MPa.","Lực kéo 60 kN tác dụng lên tiết diện 600 mm² tạo ứng suất trung bình 60 000 / 600 = 100 MPa."],["Biến dạng dọc trục","Trong miền đàn hồi tuyến tính, độ giãn của thanh đồng chất, tiết diện đều chịu lực kéo không đổi tỉ lệ thuận với chiều dài ban đầu.","Hai thanh cùng vật liệu, diện tích và lực kéo. Thanh dài gấp đôi có độ giãn gấp đôi."]],
+[["Ứng suất trung bình","σ = N / A","N là lực dọc, A là diện tích mặt cắt đang xét. 1 N/mm² = 1 MPa."],["Độ giãn đàn hồi","ΔL = NL / (EA)","L là chiều dài, E là mô đun đàn hồi. N, E và A không đổi dọc thanh."]],
+[["Thanh chịu kéo 80 kN, diện tích 400 mm². Ứng suất trung bình bằng bao nhiêu?",["20 MPa","200 MPa","2 MPa","320 MPa"],1,"80 000 / 400 = 200 N/mm²."],["Khi tăng diện tích lên gấp đôi và giữ nguyên N, L, E, độ giãn thay đổi thế nào?",["Gấp đôi","Không đổi","Còn một nửa","Gấp bốn"],2,"A nằm ở mẫu trong ΔL = NL / (EA)."]]]},
+{title:"Kỹ thuật điện",icon:"U",source:"https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law",parts:[
+[["Định luật Ohm","Với điện trở thuần có điện trở không đổi, cường độ dòng điện tỉ lệ thuận với điện áp giữa hai đầu điện trở.","Điện áp 12 V đặt lên điện trở 6 Ω cho dòng điện 2 A."],["Đổi đơn vị dòng điện","Khi dùng điện áp theo vôn và điện trở theo ôm, dòng điện trong công thức được tính theo ampe.","250 mA = 0,25 A. Với điện trở 20 Ω, điện áp là 5 V."]],
+[["Định luật Ohm","U = I × R","U tính bằng V, I tính bằng A, R tính bằng Ω."],["Tính điện trở","R = U / I","Dùng khi I khác 0. Đổi mA sang A bằng cách chia cho 1 000."]],
+[["U = 24 V, R = 8 Ω. Tính I.",["2 A","3 A","4 A","8 A"],1,"I = 24 / 8 = 3 A."],["U = 5 V, I = 100 mA. Tính R.",["0,05 Ω","5 Ω","50 Ω","500 Ω"],2,"100 mA = 0,1 A. R = 5 / 0,1 = 50 Ω."]]]},
+{title:"Địa chất công trình",icon:"ĐC",source:"https://faculty.tcc.edu/PGordy/EGR120/FE_Ref_9.2.Web_.pdf#page=148",parts:[
+[["Các pha của đất","Mẫu đất gồm phần hạt rắn và phần lỗ rỗng. Lỗ rỗng có thể chứa nước, khí hoặc cả hai. Thể tích tổng bằng tổng thể tích hạt rắn và lỗ rỗng.","Mẫu 100 cm³ chứa 60 cm³ hạt rắn. Phần lỗ rỗng chiếm 40 cm³."],["Độ rỗng và hệ số rỗng","Cả hai đại lượng đều dùng thể tích lỗ rỗng ở tử số. Độ rỗng chia cho thể tích toàn mẫu, còn hệ số rỗng chia cho thể tích hạt rắn.","Với 40 cm³ lỗ rỗng và 60 cm³ hạt rắn, độ rỗng bằng 40%, hệ số rỗng xấp xỉ 0,667."]],
+[["Độ rỗng","n = Vᵥ / V = e / (1 + e)","Vᵥ là thể tích lỗ rỗng, V là thể tích toàn mẫu."],["Hệ số rỗng","e = Vᵥ / Vₛ = n / (1 − n)","Vₛ là thể tích hạt rắn. Dùng n dưới dạng số thập phân."]],
+[["Mẫu đất 200 cm³ có 50 cm³ lỗ rỗng. Độ rỗng bằng bao nhiêu?",["20%","25%","33,3%","50%"],1,"n = 50 / 200 = 0,25."],["Khi e = 0,5 thì n xấp xỉ bao nhiêu?",["25%","50%","33,3%","75%"],2,"n = 0,5 / 1,5 ≈ 0,333."]]]},
+{title:"Nền móng",icon:"NM",source:"https://www.waterboards.ca.gov/waterrights/water_issues/programs/bay_delta/california_waterfix/exhibits/docs/dd_jardins/part2_surrebuttal/ddj_342.pdf#page=234",parts:[
+[["Áp lực trung bình dưới đáy móng","Xét móng tiếp xúc toàn bộ với nền. Áp lực trung bình bằng tổng lực pháp tuyến chia cho diện tích tiếp xúc. Áp lực thực tế tại từng điểm có thể khác giá trị trung bình.","Móng 2 m × 3 m truyền tổng lực đứng 900 kN. Áp lực trung bình bằng 900 / 6 = 150 kPa."],["Diện tích tiếp xúc","Với móng chữ nhật tiếp xúc toàn đáy, diện tích bằng chiều rộng nhân chiều dài. Cùng một lực đứng, diện tích tăng làm giảm áp lực trung bình.","Khi diện tích tăng từ 4 m² lên 8 m² và lực đứng giữ nguyên, áp lực trung bình giảm một nửa."]],
+[["Áp lực trung bình","q = N / A","N là tổng lực đứng tại đáy móng, A là diện tích tiếp xúc. 1 kN/m² = 1 kPa."],["Diện tích đáy móng chữ nhật","A = B × L","B là chiều rộng và L là chiều dài. Dùng cùng đơn vị chiều dài."]],
+[["Móng 2 m × 2 m tiếp xúc toàn đáy chịu lực đứng 800 kN. Tính áp lực trung bình.",["100 kPa","200 kPa","400 kPa","800 kPa"],1,"A = 4 m² nên q = 800 / 4 = 200 kPa."],["Diện tích tăng 25%, lực đứng giữ nguyên. Áp lực trung bình còn bao nhiêu so với ban đầu?",["75%","100%","125%","80%"],3,"Tỉ số áp lực bằng 1 / 1,25 = 0,8."]]]}
+];
+
+
+const exercises=[["Thống kê cường độ bê tông", "2", 15, "Từ hai bảng thí nghiệm, xác định cấp độ bền chịu nén và ước tính cường độ chịu kéo đặc trưng. Đọc theo tiêu đề từng bảng.\nSố mẫu mỗi nhóm: 8 · 12 · 6 · 3 · 10 · 5\nNén (MPa): 60 · 58 · 62 · 55 · 61 · 65\nKéo (MPa): 1,56 · 1,42 · 1,48 · 1,32 · 1,40 · 1,35.", "Trọng số của một nhóm là số mẫu, không phải số ngày lấy mẫu.", ["Tổng hợp số liệu · coi mỗi mẫu trong nhóm có cùng giá trị|n = 8 + 12 + 6 + 3 + 10 + 5 = 44\nNén → ΣnᵢRᵢ = 2 648  ·  ΣnᵢRᵢ² = 159 642\nKéo → ΣnᵢRᵢ = 63,11  ·  ΣnᵢRᵢ² = 90,7477", "Trung bình và độ lệch chuẩn|R̄ = ΣnᵢRᵢ/n  ·  s = √[(ΣnᵢRᵢ² − nR̄²)/(n − 1)]\nNén → R̄ = 2 648/44 = 60,182 MPa  ·  s = 2,554 MPa\nKéo → R̄ = 63,11/44 = 1,4343 MPa  ·  s = 0,0728 MPa", "Cấp độ bền chịu nén · phụ lục A.3|ν = s/R̄ = 2,554/60,182 = 4,24%\nB = R̄ − 1,64s = 60,182 − 1,64×2,554 = 55,99 MPa\n⇒ Chọn B55.", "Cường độ kéo đặc trưng · trang 15|ν = 0,0728/1,4343 = 5,08%\nRₖ,đt = 1,4343 − 1,65×0,0728 = 1,314 MPa\n⇒ Nếu bảng chỉ ghi trung bình nhóm, kết quả là ước tính."]], ["Bố trí thép dọc và đai dầm", "4", 9, "Dầm L = 6 m, b × h = 220 × 700 mm. Giữa nhịp có 4Ø20 dưới và 2Ø10 trên. Hai gối có 5Ø25 trên và 2Ø10 dưới. Đai Ø8a150 hai đầu, Ø8a300 giữa. Hãy trình bày hai mặt cắt và phương án bố trí dọc.", "Kiểm tra bề rộng lọt lòng đai trước khi quyết định số hàng.", ["Kích thước và lớp bảo vệ|b × h = 220 × 700 mm  ·  L = 6 000 mm\nGiả sử c = 25 mm đến ngoài đai Ø8, khe đứng 30 mm.\nbtrong = 220 − 2(25 + 8) = 154 mm", "Đầu dầm · 5Ø25 trên, 2Ø10 dưới|Aₛ = 5π×25²/4 = 2 454 mm² → xếp 3 + 2 thanh.\nKhe hàng ngoài = (154 − 3×25)/2 = 39,5 mm\na₁ = 25 + 8 + 12,5 = 45,5 mm  ·  a₂ = 100,5 mm\na = (3×45,5 + 2×100,5)/5 = 67,5 → h₀ = 632,5 mm", "Giữa dầm · 4Ø20 dưới, 2Ø10 trên|Aₛ = 4π×20²/4 = 1 257 mm²\nKhe một hàng = (154 − 80)/3 = 24,67 < 25 mm → xếp 2 + 2.\na = (43 + 93)/2 = 68 → h₀ = 700 − 68 = 632 mm", "Bố trí toàn dầm|h = 700 mm → thêm 1Ø12 mỗi mặt bên ở giữa chiều cao.\nA₁₂ = 113 > 0,001×400×110 = 44 mm²\n⇒ Giả sử chia L/4 – L/2 – L/4. Đai Ø8a150 – Ø8a300 – Ø8a150.\nVị trí cắt và neo cần biểu đồ bao mô men."]], ["Tính thép chịu uốn giữa nhịp", "4", 14, "Dầm chính nhịp 8 m, B20, CB400-V. M giữa nhịp = 196 kN·m, Q lớn nhất = 44 kN. Chọn tiết diện, tính và bố trí thép chịu uốn.", "Thử h trong khoảng L/12 đến L/8. Đổi M sang N·mm trước khi tính αₘ.", ["Vật liệu và hệ số giới hạn|B20 → Rb = 11,5 MPa  ·  CB400-V → Rs = 350 MPa\nEs = 2×10⁵ MPa → ξR = 0,8/[1 + 350/(Es×0,0035)] = 0,5333\nαR = ξR(1 − 0,5ξR) = 0,3911", "Sơ bộ tiết diện · L = 8 000 mm|h = L/12 ÷ L/8 → chọn h = 700 mm, b = 300 mm.\nGiả thiết a = 50 mm → h₀ = 700 − 50 = 650 mm", "Giữa dầm · M = 196 kN·m|αₘ = M/(Rb b h₀²) = 196×10⁶/(11,5×300×650²) = 0,13447 < αR\nξ = 1 − √(1 − 2αₘ) = 0,14497 → ζ = 1 − ξ/2 = 0,92751\nAₛ = M/(Rs ζ h₀) = 196×10⁶/(350×0,92751×650) = 928,87 mm²\nμ = 100Aₛ/(bh₀) = 0,476% > 0,1%", "Chọn thép · n yêu cầu = Aₛ/(πd²/4)|Ø16 → 4,62  ·  Ø18 → 3,65  ·  Ø20 → 2,96  ·  Ø22 → 2,44\n⇒ Chọn 3Ø20 dưới → Aₛ,đặt = 942,48 mm².", "Kiểm toán theo thép đã đặt|Giả sử c = 25 mm, đai Ø8 → a = 25 + 8 + 10 = 43 mm → h₀ = 657 mm\nx = RsAₛ,đặt/(Rb b) = 350×942,48/(11,5×300) = 95,61 mm < ξR h₀\nMgh = RsAₛ,đặt(h₀ − x/2) = 200,95 kN·m > 196 kN·m\n⇒ Đạt chịu uốn giữa nhịp. Chưa có M gối để tính thép âm."]], ["Dầm liền sàn tại gối và nhịp", "4", 48, "L = 6 m (theo mô tả đề), h′f = 120 mm, B20, CB400-V. Độ lớn mô men tại A, C, B lần lượt là 134, 98, 134 kN·m. Tính thép dọc tại ba vị trí.", "Tại gối dùng b. Tại nhịp tính Sc, b′f và so sánh Mc với M.", ["Vật liệu và sơ bộ tiết diện|B20 → Rb = 11,5 MPa  ·  CB400-V → Rs = 350 MPa\nξR = 0,8/[1 + 350/(2×10⁵×0,0035)] = 0,5333 → αR = 0,3911\nL = 6 000 mm → chọn b × h = 220 × 550 mm, a = 40 → h₀ = 510 mm", "Gối A, B · cánh chịu kéo, lấy b = 220 mm|αₘ = 134×10⁶/(11,5×220×510²) = 0,20363 < αR\nξ = 1 − √(1 − 2αₘ) = 0,23011 → ζ = 1 − ξ/2 = 0,88495\nAₛ = 134×10⁶/(350×0,88495×510) = 848,30 mm² → μ = 0,756%\nn = Aₛ/A₁ → Ø18 cần 3,33  ·  Ø20 cần 2,70  ·  Ø22 cần 2,23\n⇒ Chọn 3Ø20 trên → 942,48 mm².", "Giữa nhịp C · giả sử cánh công xôn đủ rộng|h′f = 120 > 0,1h = 55 mm → Sc = min(L/6, 6h′f) = 720 mm\nb′f = 220 + 2×720 = 1 660 mm\nMc = Rb b′f h′f(h₀ − h′f/2) = 1 030,86 kN·m > 98 kN·m\n⇒ Vùng nén nằm trong cánh. Dùng b′f để tính αₘ.", "Thép dưới tại C|αₘ = 98×10⁶/(11,5×1 660×510²) = 0,01974 < αR → ζ = 0,99003\nAₛ = 98×10⁶/(350×0,99003×510) = 554,55 mm² → μ = 0,494% theo b\nØ18 cần 2,18  ·  Ø20 cần 1,77 → chọn 2Ø20 dưới, Aₛ,đặt = 628,32 mm².", "Kiểm toán · giả sử c = 25 mm, đai Ø8|a = 25 + 8 + 10 = 43 mm → h₀ = 507 mm\nx = RsAₛ,đặt/(Rb b tính)  ·  Mgh = RsAₛ,đặt(h₀ − x/2)\nGối → x = 130,38 mm < ξR h₀ → Mgh = 145,74 > 134 kN·m\nNhịp → x = 11,52 mm < h′f → Mgh = 110,23 > 98 kN·m\n⇒ Đặt liên tục 3Ø20 trên và 2Ø20 dưới. Đạt uốn tại A, B, C."]], ["Cốt đai chịu tải phân bố đều", "4n", 23, "Dầm 230 × 410 mm, L = 6 m, B20, CB400-V. q = 50 kN/m gồm g = 26 và v = 24 kN/m. Lực dọc 10 kN. Tính và kiểm tra một phương án đai.", "Dùng h₀ tại gối. Xét cả C₂, C₃ nếu thuộc khoảng tính.", ["Vật liệu và lực cắt đầu dầm|B20 → Rb = 11,5 và Rbt = 0,90 MPa  ·  CB400-V → Rsw = 280 MPa\nGiả sử kê đơn, φₙ = 1, a tại gối = 40 mm → h₀ = 410 − 40 = 370 mm\nQmax = qL/2 = 50×6/2 = 150 kN  ·  q₁ = q − v/2 = 38 N/mm", "Kiểm tra bê tông|0,3Rb b h₀ = 0,3×11,5×230×370 = 293 595 N > Qmax\n0,5Rbt b h₀ = 38 295 N < 150 000 N → cần tính đai.", "Thử đai Ø8 hai nhánh, s = 100 mm|Aₛw = 2π×8²/4 = 100,53 mm²\nqsw = Rsw Aₛw/s = 280×100,53/100 = 281,49 N/mm\nqsw,min = 0,25Rbt b = 51,75 N/mm < qsw", "Tìm tiết diện nghiêng bất lợi|Mb = 1,5Rbt b h₀² = 42 507 450 N·mm\nC₂ = √(Mb/q₁) = 1 057,65 mm ∈ [2h₀, 3h₀]\nC₃ = √[Mb/(0,75qsw + q₁)] = 413,08 mm ∈ [h₀, 2h₀]", "So sánh Qu · theo từng khoảng ở trang 23|Qu(c) = Qb + q₁c + 0,75qsw·min(2h₀, max(h₀, c))\nQb = Mb/c, giới hạn từ 0,5 đến 2,5 lần Rbt b h₀. Tại c = 0 lấy cận trên.\nc (mm)     0      ·   370    ·  413,08  ·   740    ·  1 057,65  ·  1 110\nQu (kN) 269,59 · 207,06 · 205,81 · 241,79 · 236,61 · 236,70\n⇒ Qu,min = Qu(C₃) = 205,81 kN > 150 kN.", "Chốt bước đai|smax = Rbt b h₀²/Qmax = 188,92 mm  ·  sct = min(0,5h₀, 300) = 185 mm\n⇒ Chọn Ø8 hai nhánh a100 suốt dầm. 100 < min(188,92, 185)."]], ["Dải bản sàn ở nhịp giữa", "5", 19, "Bản dày 120 mm, dải rộng 1 000 mm, L₁ = 5 m, L₂ = 6 m, Sc = 100 mm, B20, CB400-V. Dầm phụ 150 × 250 mm, bt = 220 mm, q = 15,60 kN/m. Tính thép giữa nhịp theo mô hình dải bản.", "Trước khi chọn hệ số mô men, hãy xét điều kiện kê cạnh. Tỉ số L₂/L₁ chỉ bằng 1,2.", ["Chọn sơ đồ tính|B20 → Rb = 11,5 MPa  ·  CB400-V → Rs = 350 MPa  ·  αR = 0,3911\nL₂/L₁ = 6/5 = 1,2 < 2 → nếu kê bốn cạnh, dùng bước 4–5.\nNếu chỉ kê hai cạnh đối diện, tính dải 1 m ở bước 2–3.", "Một phương · dải liên tục, nhịp giữa|l = 5 − 0,15 = 4,85 m → M = ql²/16 = 15,6×4,85²/16 = 22,934 kN·m\nGiả sử c = 20 mm, Ø12 → h₀ = 120 − 20 − 6 = 94 mm\nαₘ = M/(Rb b h₀²) = 0,22570 < αR → ζ = (1 + √(1 − 2αₘ))/2 = 0,87034\nAₛ = M/(Rs ζ h₀) ≈ 801 mm²/m → μ = 0,852%", "Chọn và kiểm tra thép một phương|s ≤ 1 000×113,10/801 = 141,2 mm → chọn Ø12a135 dưới.\nAₛ,đặt = 837,76 mm²/m → x = 350×837,76/11 500 = 25,50 mm < 0,3h₀\nMgh = Rs Aₛ,đặt(h₀ − x/2) = 23,82 > 22,934 kN·m\n⇒ Phương chính Ø12a135, phương phân bố thử Ø8a200.", "Hai phương · giả sử ô trong liên tục bốn cạnh|Lấy l₁ = 5 m, l₂ = 6 m, q mặt = 15,6 kN/m². Tra bảng 2.2 trang 45.\nθ = 0,8  ·  A₁ = B₁ = 1,2  ·  A₂ = B₂ = 1\nD = (2 + 2×1,2)×6 + (2×0,8 + 2)×5 = 44,4 m\nM₁ = ql₁²(3l₂ − l₁)/(12D) = 9,516 → M₂ = 0,8M₁ = 7,613 kN·m/m\nGối → 1,2M₁ = 11,419 và 1,0M₁ = 9,516 kN·m/m", "Chọn thép hai phương|Ø10 → h₀₁ = 95 mm, h₀₂ = 85 mm. Tính Aₛ như bước 2.\nNhịp → 301 và 269 mm²/m  ·  Gối → 365 và 341 mm²/m\n⇒ Ø10a200 cho 393 mm²/m > 365. Nhịp đặt dưới, gối đặt trên."]], ["Cột nén lệch tâm phẳng", "6", 35, "Cột h × b = 330 × 220 mm, L₀ = 3,15 m, B20, CB400-V. N = 425 kN, M = 46 kN·m. Chọn thép đối xứng và kiểm tra theo phương có chiều cao 330 mm.", "Với thép đối xứng, tính αₙ trước để chọn đúng công thức chiều cao vùng nén.", ["Vật liệu và tiết diện|B20 → Rb = 11,5 MPa, Eb = 27 500 MPa  ·  CB400-V → Rs = Rsc = 350 MPa\nEs = 2×10⁵ MPa  ·  ξR = 0,5333  ·  Giả sử φL = 2, hệ số vật liệu bổ sung bằng 1.\na = a′ = 40 mm → h₀ = 330 − 40 = 290 mm → z = 250 mm\nThử 4Ø16 ở bốn góc → Aₛ = A′ₛ = 2π×16²/4 = 402,12 mm² mỗi mặt.", "Xét uốn dọc|e₀ = M/N = 46 000/425 = 108,24 mm → δe = e₀/h = 0,328\nkb = 0,15/[φL(0,3 + δe)] = 0,11943\nI = 220×330³/12  ·  Iₛ = 2×402,12×125²  (mm⁴)\nD = kbEbI + 0,7EsIₛ = 3,923×10¹² N·mm²\nNcr = π²D/3 150² = 3 902 kN → η = 1/(1 − 425/3 902) = 1,1222", "Xác định chiều cao vùng nén|αₙ = N/(Rb b h₀) = 425 000/(11,5×220×290) = 0,5793 > ξR\n⇒ Nén lệch tâm bé. αₛ = Rs Aₛ/(Rb b h₀) = 0,19183\nx = h₀[αₙ(1 − ξR) + 2αₛξR]/(1 − ξR + 2αₛ) = 161,98 mm", "Kiểm toán|Mgh = Rb b x(h₀ − x/2) + (Rsc A′ₛ − N/2)z\n= [11,5×220×161,98×(290 − 80,99) + (350×402,12 − 212 500)×250]/10⁶\n= 67,71 kN·m > ηM = 1,1222×46 = 51,62 kN·m\n⇒ 4Ø16 đạt theo phương h = 330 mm với giả thiết trên."]], ["Cột nén lệch tâm xiên", "6", 36, "Cx = 330 mm, Cy = 220 mm, L₀ = 3 150 mm. B20, CB400-V. N = 425 kN, Mx = 44 kN·m, My = 22 kN·m. Bảng còn ghi ex = 35 mm, ey = 10 mm. Hãy kiểm tra tính nhất quán và thử phương án thép đối xứng.", "Độ lệch theo y tạo mô men quanh x. Đừng tự cộng hai độ lệch vào mô men khi chưa rõ ý nghĩa.", ["Đối chiếu độ lệch tâm|ey = Mx/N = 44 000/425 = 103,53 mm ≠ 10 mm\nex = My/N = 22 000/425 = 51,76 mm ≠ 35 mm\n⇒ Tạm lấy Mx = 44, My = 22 kN·m là tổng mô men bậc nhất.", "Chọn thép thử đối xứng|B20 → Rb = 11,5 MPa, Eb = 27 500 MPa  ·  CB400-V → Rs = Rsc = 350 MPa\n4Ø28 → A mỗi mặt = 2π×28²/4 = 1 231,50 mm². Giả sử a = a′ = 45 mm.\nQuanh x → b × h = 330 × 220 mm → h₀ = 175 mm, z = 130 mm\nQuanh y → b × h = 220 × 330 mm → h₀ = 285 mm, z = 240 mm", "Uốn dọc · kết quả theo thứ tự x rồi y|Giả sử φL = 2, Es = 2×10⁵ MPa → kb = 0,15/[2(0,3 + e₀/h)]\nkb → 0,09733 và 0,16416  ·  D = kbEb bh³/12 + 0,7Es×2A(z/2)²\nNcr = π²D/3 150² → 2 229 và 7 897 kN\nηM = M/(1 − N/Ncr) → 54,37 và 23,25 kN·m", "Kiểm tra riêng từng trục|αₙ = N/(Rb b h₀) → 0,63994 và 0,58942 đều > ξR = 0,5333\nαₛ = Rs A/(Rb b h₀) → 0,64901 và 0,59778\nx nén = h₀[αₙ(1 − ξR) + 2αₛξR]/(1 − ξR + 2αₛ) → 98,27 và 156,49 mm\nMgh = Rb b x(h₀ − x/2) + (Rsc A − N/2)z → 75,35 và 134,30 kN·m", "Ước tính tương tác tuyến tính|54,37/75,35 + 23,25/134,30 = 0,895 < 1\n⇒ Chưa chốt 4Ø28. Cần xác nhận ex, ey và kiểm tra mặt tương tác N–Mx–My."]], ["Kéo lệch tâm lớn", "7", 9, "Tiết diện h × b = 380 × 250 mm, B20, CB400-V. N kéo = 288 kN, M = 120 kN·m. Phân loại, chọn thép hai mặt và kiểm tra.", "Với lực kéo nằm ngoài hai lớp thép, khoảng cách đến thép kéo là e₀ trừ khoảng cách từ tâm tiết diện đến lớp thép đó.", ["Vật liệu và kích thước|B20 → Rb = 11,5 MPa  ·  CB400-V → Rs = Rsc = 350 MPa  ·  ξR = 0,5333\nChọn a = a′ = 45 mm → h₀ = 380 − 45 = 335 mm, z = 290 mm", "Phân loại kéo lệch tâm|e₀ = M/N = 120 000/288 = 416,67 mm > h/2 − a = 145 mm\n⇒ Kéo lệch tâm lớn. e = e₀ − 145 = 271,67 mm\nNe = 120 − 288×0,145 = 78,24 kN·m", "Chọn thép hai phía|Thử A′ₛ = 2Ø14 = 307,88 mm² và x = 2a′ = 90 mm\nAₛ = (N + Rb b x + Rsc A′ₛ)/Rs\n= (288 000 + 11,5×250×90)/350 + 307,88 = 1 870,02 mm²\nn = Aₛ/A₁ → Ø22 cần 4,92  ·  Ø25 cần 3,81  ·  Ø28 cần 3,04\n⇒ Chọn 4Ø25 phía gần lực kéo → Aₛ,đặt = 1 963,50 mm².", "Kiểm tra vùng nén|x = (Rs Aₛ,đặt − Rsc A′ₛ − N)/(Rb b)\n= [350×(1 963,50 − 307,88) − 288 000]/(11,5×250) = 101,38 mm\n2a′ = 90 ≤ x ≤ ξR h₀ = 178,67 mm → dùng (7.8).", "Kiểm toán mô men|[Ne]gh = Rb b x(h₀ − x/2) + Rsc A′ₛ z\n= [11,5×250×101,38×(335 − 50,69) + 350×307,88×290]/10⁶\n⇒ 114,12 > 78,24 kN·m. Chọn 4Ø25 và 2Ø14."]], ["Uốn, cắt và xoắn kết hợp", "7", 21, "h × b = 430 × 230 mm, B20, CB400-V. Q = 108 kN, M = 82 kN·m, T = 28,7 kN·m. Thép dọc 2Ø28, đai Ø6a125 ở vùng L/4 và Ø6a250 ở giữa nhịp. Kiểm tra điều kiện nén chính trước khi xét thép.", "Điều kiện (7.11) chỉ phụ thuộc bê tông và kích thước. Nếu không đạt, tăng lượng đai không khắc phục được điều kiện này.", ["Vật liệu và tiết diện|B20 → Rb = 11,5 MPa  ·  CB400-V → Rs = 350 MPa\nb = 230 mm < h = 430 mm  ·  T = 28,7×10⁶ N·mm\nAₛ = 2π×28²/4 = 1 231,50 mm²  ·  A₁,đai = π×6²/4 = 28,27 mm²", "Kiểm tra nén chính · công thức (7.11)|Tgh = 0,1Rb b²h = 0,1×11,5×230²×430\n= 26 159 050 N·mm = 26,159 kN·m\nT/Tgh = 28,7/26,159 = 1,097 > 1\n⇒ Tiết diện 230 × 430 mm không đạt. Giảm bước đai không làm tăng Tgh.", "Thử thay b, giữ nguyên h và Rb|bmin = √[T/(0,1Rb h)] = √[28,7×10⁶/(0,1×11,5×430)] = 240,91 mm\nThử b = 250 mm → Tgh = 0,1×11,5×250²×430/10⁶ = 30,91 kN·m > T.", "Kết luận|⇒ Tiết diện mới chỉ thỏa (7.11). Chưa kết luận đạt uốn–xoắn và cắt–xoắn.\nCần vị trí thép và lớp bảo vệ để kiểm tra với M = 82 kN·m, Q = 108 kN."]]];
+const chapters=['Khái niệm và sự làm việc chung','Tính chất cơ lý của vật liệu','Nguyên lý tính toán và cấu tạo','Dầm chịu uốn · Tiết diện thẳng góc','Dầm chịu cắt · Tiết diện nghiêng','Sàn phẳng bê tông cốt thép','Cấu kiện chịu nén','Cấu kiện chịu kéo và xoắn','Trạng thái giới hạn thứ hai'];
+const chapterIds=['1','2','3','4','4n','5','6','7','8'];
+const written=[
+["Sự làm việc chung",1,13,"Vì sao bê tông và cốt thép có thể cùng chịu lực?","Phân biệt vai trò cơ học và điều kiện tương thích.","Phân công chịu lực|Bê tông chịu nén tốt nhưng chịu kéo kém. Trong vùng kéo đã nứt, cốt thép dọc đảm nhiệm phần lớn lực kéo.","Truyền lực|Lực dính trên bề mặt tiếp xúc và neo ở đầu thanh giúp truyền lực, hạn chế trượt tương đối.","Độ bền lâu|Hai vật liệu giãn nở nhiệt gần nhau ở nhiệt độ thông thường. Lớp bê tông bảo vệ hạn chế tác động môi trường đến thép. Ví dụ, với dầm kê đơn chịu tải xuống, đặt thép chịu kéo ở phía dưới giữa nhịp."],
+["Cường độ và độ phân tán",2,15,"Hai lô có cùng cường độ trung bình. Vì sao lô đồng đều hơn thường có cường độ đặc trưng cao hơn?","Viết công thức có hệ số biến động.","Định nghĩa|Trung bình R̄ mô tả mức điển hình. Hệ số ν = s/R̄ mô tả độ phân tán tương đối.","Lập luận|Rđt = R̄(1 − Sν). Với R̄ và S cố định, ν nhỏ hơn làm phần khấu trừ nhỏ hơn.","Minh họa|Với R̄ = 40 MPa, S = 1,65, hai lô có ν bằng 0,10 và 0,15 cho 33,4 và 30,1 MPa. Không thể chỉ nhìn trung bình để đánh giá độ tin cậy."],
+["Lớp bảo vệ và neo",3,26,"Phân biệt lớp bảo vệ, khoảng cách a và chiều dài neo. Nhầm lẫn ảnh hưởng thế nào đến khả năng chịu uốn?","Vẽ một thanh dọc nằm trong đai.","Đo khoảng cách|Lớp bảo vệ đo tới bề mặt thép gần nhất. a đo đến trọng tâm nhóm thép kéo. Với một hàng, a = c + Øđai + Ødọc/2 nếu c đo tới ngoài đai.","Tác động|Với c = 25, đai 8 và thanh 20 mm thì a = 43 mm. Lấy a = 25 sẽ tăng sai h₀ thêm 18 mm và làm cao giả tạo khả năng chịu uốn.","Neo|Chiều dài neo đo dọc thanh để truyền lực qua bám dính. Cần kiểm tra đường kính, loại bề mặt, bê tông và lượng thép thực bố trí."],
+["Giới hạn của cốt đơn",4,14,"Giải thích điều kiện x ≤ ξR h₀ và cách xử lý khi αₘ > αR.","So sánh thép chảy dẻo với bê tông vùng nén bị ép vỡ.","Cân bằng|Lực kéo RsAₛ cân bằng lực nén Rb b x. Tăng diện tích thép trong cùng tiết diện làm tăng chiều cao vùng nén cần thiết.","Dạng phá hoại|Khi vùng nén quá sâu, bê tông có thể phá hoại trước khi thép kéo đạt biến dạng chảy. Giới hạn ξR giúp tránh kiểu phá hoại giòn này.","Xử lý|Kiểm tra lại đơn vị và h₀. Nếu αₘ vẫn vượt αR, tăng tiết diện hoặc tính cốt kép rồi kiểm tra lại. Không tiếp tục dùng máy móc công thức cốt đơn."],
+["Sàn một và hai phương",5,9,"Phân biệt hai loại bản và giải thích cách chọn mô hình cho ô 5 × 6 m.","Đọc liên kết biên trước tỉ số cạnh.","Gối tựa|Bản chỉ tựa hai cạnh đối diện chủ yếu truyền tải theo phương nối hai gối. Bản kê bốn cạnh có thể truyền tải theo hai phương.","Hình học|Với ô chữ nhật kê bốn cạnh chịu tải đều, bài giảng dùng mốc l₂/l₁ = 2. Tỉ số 6/5 = 1,2 gợi ý tính hai phương.","Cốt thép|Bản hai phương cần tính thép chịu lực cho cả hai phương. Với bản một phương, phân biệt thép chịu lực chính và thép phân bố."] ,
+["Ảnh hưởng của uốn dọc",6,26,"Vì sao mô men trong cột mảnh có thể lớn hơn mô men bậc nhất?","Xét cánh tay đòn của N sau khi cột võng.","Cơ chế|Độ võng ngang làm tăng độ lệch của lực nén so với trục biến dạng. Lực N gây thêm mô men.","Định lượng|η = 1/(1 − N/Ncr), trong đó Ncr = π²D/L₀². Tăng chiều dài tính toán hoặc giảm độ cứng làm giảm Ncr.","Giới hạn|Khi N = 0,2Ncr, η = 1,25. Khi N tiến tới Ncr phải xét ổn định, không dùng biểu thức khuếch đại vượt miền áp dụng."],
+["Kéo lệch tâm",7,8,"Phân biệt kéo lệch tâm bé và lớn bằng vị trí đường tác dụng của lực.","Đánh dấu hai trọng tâm nhóm thép trên tiết diện.","Lệch tâm bé|Đường tác dụng lực nằm giữa hai lớp thép. Hai nhóm có thể cùng chịu kéo. Lấy mô men quanh từng lớp để tìm lực ở lớp kia.","Lệch tâm lớn|Đường tác dụng lực ra ngoài hai lớp thép. Một phần tiết diện chịu nén. Với bố trí đối xứng, so e₀ = M/N với h/2 − a.","Kiểm tra|Tính x để chọn đúng biểu thức cho x < 2a′ hoặc 2a′ ≤ x ≤ ξR h₀. Không cộng nhầm khoảng cách từ tâm tiết diện đến lớp thép gần lực."],
+["Nứt và độ võng",8,5,"Một dầm đạt điều kiện độ bền nhưng vẫn không sử dụng tốt. Hãy giải thích và nêu các kiểm tra cần làm.","Phân biệt hai nhóm trạng thái giới hạn.","Phân biệt|TTGH I liên quan khả năng chịu lực và ổn định. TTGH II liên quan điều kiện sử dụng bình thường.","Nứt|Xét hình thành nứt và bề rộng vết nứt so với giới hạn. Nứt quá mức có thể gây thấm và làm tăng nguy cơ ăn mòn thép.","Biến dạng|So sánh độ võng với giới hạn sử dụng, xét tải dài hạn và từ biến. Ví dụ, dầm chưa phá hoại nhưng võng lớn có thể gây nứt tường ngăn."]].map(([a,b,c,d,e,...f])=>[a,String(b),c,d,e,f]);
+samples[0].source='';
+samples[0].parts[0].push(...written.map(([t,ch,p,q,h,steps])=>['Chương '+ch+' · '+t,steps.slice(0,2).map(x=>x.split('|')[1]).join(' '),steps[2].split('|')[1]]));
+samples[0].parts[1].push(
+['Vật liệu · B20 và CB400-V','Rb = 11,5 MPa   ·   Rbt = 0,9 MPa\nRs = Rsc = 350 MPa   ·   Rsw = 280 MPa','Chương 3, trang 19–20. Dùng hệ số điều kiện bằng 1 trong các ví dụ. 1 kN·m = 10⁶ N·mm.'],
+['Cường độ đặc trưng','Rđt = R̄(1 − 1,65ν)   ·   ν = s/R̄','Chương 2, trang 15. Riêng phụ lục A.3 ở trang 17 dùng 1,64 cho cấp độ bền nén.'],
+['Dầm chữ nhật cốt đơn','αₘ = M/(Rb b h₀²)   ·   ξ = 1 − √(1 − 2αₘ)\nAₛ = Rb b ξh₀ / Rs','Kiểm tra αₘ ≤ αR. Với Es = 200 000 MPa, Rs = 350 MPa, ξR = 0,8/(1 + 350/200 000/0,0035) ≈ 0,5333 và αR ≈ 0,3911.'],
+['Diện tích và kiểm tra thép','Aₛ = nπd²/4   ·   x = RsAₛ/(Rb b)\nMgh = RsAₛ(h₀ − x/2)','Dùng diện tích đã chọn để kiểm tra lại dầm cốt đơn. So sánh Mgh với mô men yêu cầu.'],
+['Đai chịu cắt','qsw = RswAₛw/s   ·   Mb = 1,5Rbt b h₀²','Aₛw là tổng diện tích các nhánh chịu cắt. Xem giới hạn chiều dài hình chiếu c ở chương 4, phần tiết diện nghiêng.'],
+['Bản một phương liên tục','Mgiữa = ql²/16   ·   Mbiên = ql²/11','Độ lớn mô men nhịp theo sơ đồ dẻo của chương 5, trang 19. Không áp dụng chung cho mọi bản.'],
+['Nén lệch tâm','e₀ = M/N   ·   η = 1/(1 − N/Ncr)\nNcr = π²D/L₀²','D là độ cứng quy ước. Cần N < Ncr. Kiểm tra đơn vị trước khi tính.'],
+['Kéo lệch tâm lớn','x = (RsAₛ − RscA′ₛ − N)/(Rb b)','Dùng dấu N dương cho kéo trong biểu thức chương 7, trang 9. Kiểm tra giới hạn của x.'],
+['Xoắn · Điều kiện nén chính','T ≤ 0,1Rb b²h','b là cạnh ngắn. Điều kiện cần trước khi kiểm tra tương tác với uốn và cắt.'],
+['Điều kiện sử dụng','a_crc ≤ a_crc,u   ·   f ≤ fᵤ','Kiểm soát bề rộng khe nứt và độ võng theo yêu cầu sử dụng, chương 8, trang 8.']);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const labels = ['Lý thuyết','Công thức','Luyện thi'];
+const icons=['M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20','M18 5H6L13 12L6 19H18','M9 5H5V22H19V5H15M9 3H15V7H9ZM8 14L11 17L16 11'];
+const item=['bài học','công thức','câu hỏi'];
+const key='goconthi-v1';
+let db={custom:[],extra:{},done:{},best:{},current:0};
+function warning(){$('notice').textContent='Không lưu được dữ liệu trên trình duyệt này. Hãy giữ bản gốc tài liệu trước khi đóng trang.'}
+try{Object.assign(db,JSON.parse(localStorage.getItem(key)||'{}'))}catch{warning()}
+function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{warning()}}
+let tab=db.current===0?3:db.current===2?8:0;
+const exams={};
+const all=()=>[...samples,...db.custom];
+const parts=i=>all()[i].parts.map((a,j)=>a.concat(db.extra[i]?.[j]||[]));
+function chooseSubject(i){
+  leaveExams();
+  db.current=i;tab=i===0?3:i===2?8:0;save();render();
+}
+function progress(){
+  const lessons=parts(db.current)[0], n=lessons.filter((_,i)=>db.done[db.current+'-'+i]).length;
+  $('plan').innerHTML='<div class="between"><strong>Tiến độ học</strong><small>'+n+'/'+lessons.length+' bài</small></div><progress aria-label="Số bài đã học" max="'+Math.max(1,lessons.length)+'" value="'+n+'"></progress><small>Trắc nghiệm · '+(db.best[db.current]!=null?db.best[db.current]+'%':'Chưa thi')+'</small>';
+}
+function render(){
+  const i=db.current, s=all()[i], groups=parts(i), rows=groups[tab];
+  $('list').innerHTML=all().map((m,j)=>'<button aria-pressed="'+(i===j)+'" onclick="chooseSubject('+j+')"><span class="tile">'+esc(m.icon)+'</span>'+esc(m.title)+'</button>').join('');
+  $('pick').replaceChildren(...all().map((m,j)=>new Option(m.title,j)));
+  $('pick').value=String(i);
+  $('tag').textContent='Năm 3  /  '+(i<samples.length?'Học phần mẫu':'Học phần của tôi');
+  $('name').textContent=s.title;
+  $('stats').textContent=groups.map((a,j)=>a.length+' '+item[j]).join('  •  ');
+  if(i===0){
+ $('tag').textContent='Năm 3  /  Thi tự luận';
+ $('stats').textContent='8 chương  •  10 bài tập  •  8 câu tự luận';
+}
+if(i===2&&tab===8){showSteel(0);return}
+const choices=i===0?[3,0,1,4,2]:[0,1,2];
+const names=i===0?['Lý thuyết','Công thức','Trắc nghiệm','Tự luận','Bài giảng']:labels;
+$('tabs').innerHTML=choices.map(j=>'<button aria-pressed="'+(j===tab)+'" onclick="tab='+j+';render()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+(icons[j]||icons[j===3?2:0])+'"/></svg>'+names[j]+'</button>').join('');
+  if(i===2)$('tabs').insertAdjacentHTML('afterbegin','<button onclick="tab=8;render()">← Học theo chương</button>');
+  progress();
+  if(i===0&&tab===3)return essay();
+  if(i===0&&tab===4)return library();
+  $('body').innerHTML='<div class="between"><h2>'+['Nội dung lý thuyết','Bảng công thức','Luyện thi trắc nghiệm'][tab]+'</h2><button class="secondary" onclick="edit(false)">＋ Thêm '+item[tab]+'</button></div><div id="content"></div>';
+  if(i===0&&tab===0)$('content').insertAdjacentHTML('beforebegin','<p class="muted">Hai khái niệm cơ bản và tám chủ đề theo chương. Mở Bài giảng để xem đầy đủ.</p>');
+  if(s.source) $('body').insertAdjacentHTML('beforeend','<small>Nội dung minh họa để ôn tập · <a target="_blank" rel="noopener" href="'+s.source+'">Nguồn tham khảo</a></small>');
+  const c=$('content');
+  if(!rows.length){c.innerHTML='<article>Chưa có '+item[tab]+'. Chọn “Thêm '+item[tab]+'” để nhập nội dung đầu tiên.</article>';return}
+  if(tab===2){quiz();return}
+  c.innerHTML=rows.map(([title,text,note],j)=>{
+    const id=i+'-'+j;
+    if(tab===1)return '<article><h3>'+esc(title)+'</h3><pre>'+esc(text)+'</pre><p>'+esc(note)+'</p></article>';
+    return '<details '+(j===0?'open':'')+'><summary><span class="num">'+String(j+1).padStart(2,'0')+'</span>'+esc(title)+'</summary><div class="inside"><p>'+esc(text)+'</p><p class="example"><b>Ví dụ</b> · '+esc(note)+'</p><label><input type="checkbox" '+(db.done[id]?'checked':'')+' onchange="mark('+j+',this.checked)">Đã học xong</label></div></details>'
+  }).join('');
+}
+function mark(j,value){db.done[db.current+'-'+j]=value;save();progress()}
+function quiz(){
+  const i=db.current,qs=parts(i)[2],a=exams[i]??=[],j=a.length,c=$('content');
+  if(j===qs.length){
+    const score=qs.filter((q,k)=>q[2]===a[k]).length;
+    db.best[i]=Math.max(Number(db.best[i]??0),Math.round(100*score/j))+'';
+    save();progress();
+    c.innerHTML='<article><h2>Bạn làm đúng '+score+'/'+j+' câu</h2><p>'+(score===j?'Bạn đã trả lời đúng tất cả các câu.':'Xem lại các câu sai bên dưới để ôn tập.')+'</p><button class="primary" onclick="exams[db.current]=[];quiz()">Làm lại</button></article>'+qs.map(([q,o,d,x],k)=>d===a[k]?'':'<article><h3>'+esc(q)+'</h3><p>Bạn chọn '+esc(o[a[k]])+'</p><b>Đáp án đúng · '+esc(o[d])+'</b><p>'+esc(x)+'</p></article>').join('');
+    return;
+  }
+  const [q,opts,d,x]=qs[j];
+  c.innerHTML='<article><div class="cap">Câu '+(j+1)+' / '+qs.length+'</div><h3>'+esc(q)+'</h3><div id="options">'+opts.map((v,k)=>'<button class="answer">'+('ABCD'[k])+'. '+esc(v)+'</button>').join('')+'</div><div id="feedback" aria-live="polite"></div></article>';
+  const buttons=[...$('options').children];
+  buttons.forEach((b,k)=>b.onclick=()=>{
+    buttons.forEach(v=>v.disabled=true);
+    b.classList.add(k===d?'good':'bad');buttons[d].classList.add('good');
+    $('feedback').innerHTML='<div class="example"><b>'+(k===d?'Chính xác!':'Đáp án đúng là '+('ABCD'[d])+'.')+'</b> '+esc(x)+'</div><button class="primary" id="next">'+(j+1===qs.length?'Xem điểm':'Câu tiếp theo →')+'</button>';
+    $('next').onclick=()=>{a.push(k);quiz()};
+  });
+}
+function edit(subject){
+  const fields=subject?['Tên môn học']:[['Tên bài học','Nội dung lý thuyết','Ví dụ'],['Tên công thức','Công thức','Giải thích và điều kiện áp dụng'],['Câu hỏi','Đáp án A','Đáp án B','Đáp án C','Đáp án D','Đáp án đúng','Lời giải']][tab];
+  $('title').textContent='Thêm '+(subject?'môn học':item[tab]);
+  $('fields').innerHTML=fields.map((t,k)=>'<label>'+t+(t==='Đáp án đúng'?'<select name="v"><option>A</option><option>B</option><option>C</option><option>D</option></select>':(k>0&&tab!==2||k===6)?'<textarea required name="v"></textarea>':'<input name="v" required maxlength="'+(subject?65:300)+'">')+'</label>').join('')+'<small>Dữ liệu bạn thêm chỉ lưu trong trình duyệt này. Hãy giữ bản gốc tài liệu.</small>';
+  $('form').onsubmit=e=>{
+    e.preventDefault();
+    const v=new FormData(e.target).getAll('v').map(t=>t.trim());
+    if(v.includes('')){alert('Bạn cần điền đủ nội dung.');return}
+    if(subject){
+      if(all().some(s=>s.title.toLowerCase()===v[0].toLowerCase())){alert('Tên môn học này đã có.');return}
+      db.custom.push({title:v[0],icon:v[0][0].toUpperCase(),parts:[[],[],[]]});
+      chooseSubject(all().length-1);
+    }else{
+      const i=db.current,extra=db.extra[i]??=[[],[],[]];
+      extra[tab].push(tab===2?[v[0],v.slice(1,5),'ABCD'.indexOf(v[5]),v[6]]:v);
+      if(tab===2){delete exams[i];delete db.best[i]}
+      save();render();
+      if(tab!==2){const last=$('content').lastElementChild;last.open=true;last.scrollIntoView({block:'nearest'})}
+    }
+    $('dialog').close();
+  };
+  $('dialog').showModal();
+}
+$('add').onclick=()=>edit(true);
+$('cancel').onclick=()=>$('dialog').close();
+const chapterLink=(ch,p=1,label='Mở bài giảng')=>'<a href="c'+ch+'.pdf#page='+p+'" target="_blank" rel="noopener">'+label+' ↗</a>';
+db.rc??={draft:{},done:{},pos:[0,0],mode:0};
+const rc=db.rc;
+function navigateRC(mode,index){
+ rc.mode=mode;
+ if(index!=null)rc.pos[mode]=index;
+ save();essay();$('practice').scrollIntoView({block:'start'});
+}
+function tally(){
+ $('countRC').textContent=Object.values(rc.done).filter(Boolean).length+'/18 bài đã ôn';
+}
+function essay(){
+ const mode=rc.mode,bank=mode?written:exercises,j=rc.pos[mode],key=mode+'-'+j;
+ const [title,ch,p,q,h,steps]=bank[j];
+ const code=i=>(mode?'Câu ':'BT')+String(i+1).padStart(2,'0');
+ $('body').innerHTML=`<section id="practice">
+ <div class="between"><h2>Tự luận</h2><small id="countRC"></small></div>
+ <a href="On-thi-BTCT-STT11.pdf" target="_blank" style="color:#086e60;font-size:14px">Mở PDF tổng hợp 18 bài và lời giải ↗</a><div class="modes"><button aria-pressed="${!mode}" onclick="navigateRC(0)">Bài tập tính toán · 10</button><button aria-pressed="${!!mode}" onclick="navigateRC(1)">Câu lý thuyết · 8</button></div>
+ <label class="pickRC">Chọn đề<select onchange="navigateRC(rc.mode,+this.value)">${bank.map(([t],i)=>'<option value="'+i+'" '+(j===i?'selected':'')+'>'+(rc.done[mode+'-'+i]?'✓ ':'')+code(i)+' · '+t+'</option>').join('')}</select></label>
+ <article class="paper">
+ <div class="between"><b class="num">${mode?'Chương '+ch:j?'STT 11':'Số liệu chung'} · ${code(j)}</b>${chapterLink(ch,p,'Chương '+ch.replace('n',' · TD nghiêng')+' · tr. '+p)}</div>
+ <h3>${title}</h3><p>${q}</p>
+ 
+ <details><summary>Gợi ý cách bắt đầu</summary><p class="inside">${h}</p></details>
+ <div class="between"><label for="draft">Bài làm của bạn</label><small id="draftState">Lưu trên trình duyệt này</small></div>
+ <textarea id="draft" rows="6" placeholder="Ghi giả thiết, công thức, thay số và kết luận…"></textarea>
+ <div class="between"><button class="primary" id="reveal" aria-controls="solution" aria-expanded="false">Xem lời giải từng bước</button><button onclick="window.print()">In bài / Lưu PDF</button></div>
+ <div id="solution" hidden><h3>Lời giải tham khảo</h3><small>Tự đối chiếu với bài làm. Các giả thiết bổ sung chỉ dùng để luyện tập.</small>
+ ${steps.map((s,i)=>{const [a,b]=s.split('|');return '<div class="step"><b><span class="num">'+(i+1)+'</span>'+a+'</b>'+calcLines(b)+'</div>'}).join('')}
+ ${mode?'':drawing(j)}${!mode&&j>1?chapterLink('3',19,'Tra bảng cường độ vật liệu'):''}</div>
+ <hr><label><input id="checked" type="checkbox" ${rc.done[key]?'checked':''}>Đã tự kiểm tra bài này</label>
+ </article>
+ <div class="between"><button id="prev" ${j?'':'disabled'}>← Bài trước</button><small>${j+1} / ${bank.length}</small><button id="forward" ${j===bank.length-1?'disabled':''}>Bài tiếp →</button></div></section>`;
+ tally();
+ $('draft').value=rc.draft[key]||'';
+ $('draft').oninput=e=>{rc.draft[key]=e.target.value;save();$('draftState').textContent=$('notice').textContent?'Chưa lưu được':'Đã lưu bản nháp'};
+ $('checked').onchange=e=>{rc.done[key]=e.target.checked;save();tally();$('practice').querySelector('select').options[j].textContent=(e.target.checked?'✓ ':'')+code(j)+' · '+title};
+ $('reveal').onclick=e=>{const s=$('solution');s.hidden=!s.hidden;e.target.textContent=s.hidden?'Xem lời giải từng bước':'Ẩn lời giải';e.target.setAttribute('aria-expanded',String(!s.hidden));if(!s.hidden)e.target.scrollIntoView({block:'start'})};
+ $('prev').onclick=()=>navigateRC(mode,j-1);$('forward').onclick=()=>navigateRC(mode,j+1);
+}
+function drawing(i){
+ const frame=(w,h,content)=>'<svg role="img" aria-label="Sơ đồ minh họa, kích thước tính bằng mm" viewBox="0 0 '+w+' '+h+'">'+content+'</svg>';
+ const txt=(x,y,s)=>'<text x="'+x+'" y="'+y+'" font-size="13" text-anchor="middle" fill="#193c43">'+s+'</text>';
+ const line=(d,c='#356269')=>'<path d="'+d+'" stroke="'+c+'" fill="none" stroke-width="1.5"/>';
+ const section=(title,b,h,top,bot,side='',T=false)=>{
+ let v=txt(116,14,title)+line(T?'M34 24H158V48H132V158H60V48H34Z':'M60 24H132V158H60Z')+line('M68 32H124V150H68Z','#148173');
+ for(const [row,y] of [[top,42],[bot,140]]){
+ const n=parseInt(row),m=i===8?n:Math.min(3,n),two=n>3&&i!==8;
+ for(let k=0;k<n;k++){
+ const count=two?(k<m?(n===4?2:3):2):m,r=two&&k>=(n===4?2:3),x=76+(r?k-n+2:k)*40/(r?1:count-1);
+ v+='<circle cx="'+x+'" cy="'+(y+(r?(y===42?15:-15):0))+'" r="4.4" fill="#b95720"/>';
+ }
+ v+=line('M122 '+y+'h34')+txt(186,y+4,row)
+ }
+ if(T)v+=line("M124 91h32")+txt(189,95,"Đai Ø8");else if(side)v+='<circle cx="76" cy="91" r="4"/><circle cx="116" cy="91" r="4"/>'+line('M122 91h34')+txt(186,95,side);
+ return frame(228,188,v+line('M29 24h-7v134h7 M60 163v6h72v-6')+txt(36,96,h)+txt(96,183,b))
+ };
+ const span=(a,b,c)=>{
+ let v=line('M12 27H428V70H12Z');
+ for(let x=18;x<427;x+=x<120||x>=324?9:18)v+=line('M'+x+' 30v37','#a0babc');
+ return frame(440,96,v+line('M16 57V34H142 M298 34H424V57 M112 39H328 M16 40V63H141 M299 63H424V40 M112 58H328','#aa531d')+txt(76,18,a)+txt(220,18,b)+txt(364,18,c)+txt(220,89,'1 500     +     3 000     +     1 500     =     6 000 mm'))
+ };
+ let v='';
+ if(i===1)v=section('Gối A, B',220,700,'5Ø25','2Ø10','2Ø12')+section('Giữa nhịp',220,700,'2Ø10','4Ø20','2Ø12')+span('Ø8a150','Ø8a300','Ø8a150');
+ if(i===2)v=section('Giữa nhịp',300,700,'2Ø12','3Ø20','2Ø12')+frame(228,185,txt(114,48,'Thép cấu tạo giả thiết')+txt(114,76,'Trên · 2Ø12')+txt(114,101,'Mỗi bên · 1Ø12')+txt(114,126,'Đai · Ø8'));
+ if(i===3)v=section('Gối · M âm',220,550,'3Ø20','2Ø20','Ø8',true)+section('Nhịp · M dương',220,550,'3Ø20','2Ø20','Ø8',true);
+ if(i===4)v=frame(440,110,txt(220,14,'q = 50 kN/m')+line('M46 21H394M46 41H394M46 67H394M46 45V67L394 89V67')+Array.from({length:13},(_,k)=>line('M'+(46+29*k)+' 21v18l-3 -5m3 5l3 -5')).join('')+txt(22,53,'+150')+txt(416,92,'−150')+txt(220,105,'Biểu đồ Q (kN)  ·  L = 6 m'));
+ if(i===6||i===7||i===8)v=section(['Cột · 4Ø16','Cột · 4Ø28','Kéo lệch tâm'][i-6],[220,330,250][i-6],[330,220,380][i-6],['2Ø16','2Ø28','2Ø14'][i-6],['2Ø16','2Ø28','4Ø25'][i-6]);
+ return v?'<div class="sketch">'+v+'</div>':'';
+}
+
+function library(){
+ $('body').innerHTML='<h2>Bài giảng gốc</h2><p class="muted">9 tài liệu PDF · Chọn phần muốn đọc trong 8 chương.</p>'+chapters.map((t,j)=>'<article><div class="between"><b>Chương '+chapterIds[j][0]+' · '+t+'</b>'+chapterLink(chapterIds[j],1,'Đọc PDF')+'</div></article>').join('');
+}
+window.addEventListener('beforeprint',()=>{if($('draft')){const s=document.createElement('p');s.id='printDraft';s.textContent=$('draft').value||'........................................................................';$('draft').after(s)}});
+window.addEventListener('afterprint',()=>$('printDraft')?.remove());
+
+
+function calcLines(b){
+ if(!b.includes('c (mm)     0'))return '<p>'+b+'</p>';
+ const lines=b.split('\n');
+ const rows=lines.slice(2,4).map((s,i)=>'<tr><th>'+(i?'Qu (kN)':'c (mm)')+'</th>'+s.slice(s.indexOf(')')+1).split('·').map((x,j)=>'<td class="'+(j===2?'lowest':'')+'">'+x.trim()+'</td>').join('')+'</tr>').join('');
+ return '<p>'+lines.slice(0,2).join('\n')+'</p><div class="rcgrid"><table>'+rows+'</table></div><p>'+lines[4]+'</p>'
+}
+
+const refs=[["012345", "1", "20", "Điều kiện làm việc γc", "Xác định loại cấu kiện, điều kiện sử dụng và chú thích của dòng."], ["12345", "2", "24", "Cường độ tính toán fyd, fvd", "Chọn dạng chịu lực và chỉ tiêu vật liệu tương ứng."], ["12345", "3", "24", "Độ tin cậy vật liệu γm", "Đối chiếu tiêu chuẩn sản phẩm trước khi đổi fy sang fyd."], ["2", "4", "25", "Cường độ liên kết hàn", "Đọc đúng hàn rãnh, hàn góc và dạng ứng suất."], ["2", "5", "25", "Sức chịu lực của một bu lông", "Tách cắt, kéo và ép mặt. Xem thêm C.4–C.6."], ["45", "7", "29", "Đường cong ổn định α, β", "Đối chiếu hình tiết diện và trục uốn rồi tra D.1."], ["45", "8", "31", "Độ mảnh quy đổi", "Thanh tiết diện rỗng tổ hợp. Xét hệ thanh bụng hoặc bản giằng."], ["4", "9", "35", "Ổn định cục bộ bản bụng cột", "Đọc theo dạng tiết diện chịu nén và độ mảnh quy ước."], ["4", "10", "38", "Ổn định cục bộ cánh cột", "Xác định phần vươn tự do và chiều dày cánh."], ["3", "12", "48", "Cánh chịu nén của dầm", "Đối chiếu độ mảnh quy ước của phần vươn cánh."], ["3", "13", "52", "Ổn định bụng dầm cấp 1", "Xem sơ đồ ô bản và điều kiện biên."], ["3", "14", "52", "Hệ số β cho bản bụng", "Đọc điều kiện làm việc của cánh chịu nén."], ["45", "25", "73", "Chiều dài tính toán thanh giàn", "Phân biệt thanh cánh, thanh bụng, trong và ngoài mặt phẳng."], ["5", "26", "75", "Giữ ngoài mặt phẳng giàn", "Kiểm tra vị trí nút giằng và lực dọc giữa các nút."], ["4", "31", "79", "Chiều dài tính toán cột μ", "Đối chiếu điều kiện liên kết đầu cột với sơ đồ."], ["4", "32", "79", "Hệ số μ của cột", "Đọc sơ đồ khung và tham số độ cứng."], ["45", "33", "83", "Độ mảnh giới hạn thanh nén", "Đọc loại thanh, vai trò và mức huy động khả năng chịu lực."], ["45", "34", "84", "Độ mảnh giới hạn thanh kéo", "Kiểm tra loại cấu kiện, tải trọng và chú thích."], ["2", "41", "99", "Chiều cao tối thiểu đường hàn góc", "Tra theo dạng liên kết, phương pháp hàn và chiều dày."], ["2", "42", "99", "Hàn góc βf, βs", "Phân biệt kim loại hàn và biên nóng chảy."], ["2", "43", "105", "Bước bu lông, khoảng cách mép", "Tra đường kính lỗ, hướng lực, loại mép và giới hạn bố trí."], ["2", "44", "107", "Điều kiện làm việc của bu lông", "Kiểm tra loại liên kết, cấp chính xác và cấu tạo."], ["2", "45", "109", "Ma sát và γh", "Dùng cho liên kết ma sát. Chọn đúng xử lý bề mặt và cách kiểm soát lực căng."], ["01", "A.1", "142", "Nhóm kết cấu", "Xem công năng, điều kiện làm việc và loại tải."], ["01345", "B.1", "144", "Tính chất vật lý E, G, khối lượng riêng", "Kiểm tra đơn vị trước khi tính độ võng hoặc độ mảnh quy ước."], ["12345", "B.2", "144", "Giới hạn chảy fy và bền kéo fu", "Thép công dụng chung theo TCVN 9986-2. Đọc mác và khoảng chiều dày."], ["1", "B.3", "145", "Độ giãn dài tương đối", "Xác định chiều dày mẫu và mác thép."], ["1", "B.4", "145", "Độ dai va đập", "Tra cấp chất lượng và nhiệt độ thử."], ["1", "B.5", "146", "Thép thường hóa", "Dùng đúng nhóm thép theo TCVN 9986-3."], ["1345", "B.8", "147", "Thép hình công dụng chung", "Đối chiếu ký hiệu sản phẩm với TCVN 7571."], ["12345", "B.9", "147", "Thép hình cho kết cấu hàn", "Đọc theo mác và chiều dày của bộ phận đang xét."], ["1345", "B.10", "148", "Thép hình cho kết cấu xây dựng", "Phân biệt với nhóm công dụng chung và nhóm dùng cho hàn."], ["2", "C.1", "151", "Vật liệu hàn, cường độ kim loại hàn", "Đối chiếu ký hiệu que hàn hoặc dây hàn."], ["2", "C.4", "152", "Bu lông chịu cắt và kéo", "Tra cấp bền và cường độ tương ứng."], ["2", "C.5", "152", "Ép mặt bản thép", "Dùng thông số của thép bản liên kết và loại bu lông."], ["2", "C.6", "153", "Diện tích thân và ren bu lông", "Chọn đường kính danh nghĩa, phân biệt diện tích nguyên và thực."], ["45", "D.1", "154", "Hệ số ổn định φ khi nén đúng tâm", "Cần độ mảnh quy ước và loại đường cong từ Bảng 7. Xét từng trục."], ["4", "D.2", "155", "Hệ số hình dạng η", "Dùng khi xác định độ lệch tâm tương đối quy đổi."], ["4", "D.3", "158", "Ổn định nén lệch tâm φe", "Kiểm tra phạm vi tiết diện, độ mảnh và độ lệch tâm quy đổi."], ["4", "D.4", "159", "Nén lệch tâm · trường hợp khác", "So sánh tiêu đề với D.3 trước khi chọn bảng."], ["3", "E.1", "166", "Hệ số cx, cy, n", "Đối chiếu sơ đồ tiết diện và phạm vi làm việc của dầm."], ["3", "F.1", "170", "Ổn định dầm chữ I · ψ", "Đọc dạng tải, điểm đặt tải và số điểm giữ cánh nén."], ["3", "F.2", "172", "Ổn định dầm công xôn · ψ", "Xem điều kiện ngàm, tải trọng và vị trí đặt tải."], ["3", "F.3", "173", "Hệ số ổn định dầm φb", "Kiểm tra điều kiện áp dụng ở phụ lục F."], ["4", "G.1", "176", "Chiều dài tính toán trong khung", "Đối chiếu sơ đồ cột khung và điều kiện liên kết."], ["134", "I", "4", "Thép I · Bảng 4", "Chọn H × B và bề dày bụng, cánh. Bảng tiếp ở trang 5."], ["134", "H", "4", "Thép H · Bảng 4", "Cùng cỡ danh nghĩa có thể có nhiều chiều dày. Xem cả trang 5."], ["125", "L", "8", "Thép góc đều cạnh L · Bảng 4", "Chọn cạnh và chiều dày. Phân biệt trục X, Y với trục chính U, V. Tiếp ở trang 9."]];const shapes=[["I", 4, "100x50", "100", "50", "4,5", "6,8", "10,9", "8,57", "175", "12,3", "4,01", "1,06", "35", "4,93"], ["I", 4, "100x55", "100", "55", "4,5", "7,2", "12,0", "9,46", "198", "17,9", "4,06", "1,22", "39,7", "6,49"], ["I", 4, "100x75", "100", "75", "5", "8", "16,43", "12,9", "281", "47,3", "4,14", "1,70", "56,2", "12,6"], ["I", 4, "120x60", "120", "60", "5", "7,6", "14,9", "11,5", "342", "23,5", "4,83", "1,27", "57", "7,84"], ["I", 4, "120x64", "120", "64", "4,5", "7,2", "14,7", "11,50", "350", "27,9", "4,88", "1,38", "58,4", "8,72"], ["I", 4, "125x75", "125", "75", "5,5", "9,5", "20,45", "16,1", "538", "57,5", "5,13", "1,68", "86,0", "15,3"], ["I", 4, "150x75", "150", "75", "5,5", "9,5", "21,83", "17,1", "819", "57,5", "6,12", "1,62", "109", "15,3"], ["I", 4, "150x125", "150", "125", "8,5", "14", "46,15", "36,2", "1760", "385", "6,18", "2,89", "235", "61,6"], ["I", 4, "180x100", "180", "100", "6", "10", "30,06", "23,6", "1670", "138", "7,45", "2,14", "186", "27,5"], ["I", 4, "200x100", "200", "100", "7", "10", "33,06", "26,0", "2170", "138", "8,11", "2,05", "217", "27,7"], ["I", 4, "200x150", "200", "150", "9", "16", "64,16", "50,4", "4460", "753", "8,34", "3,43", "446", "100"], ["I", 4, "250x125", "250", "125", "7,5", "12,5", "48,79", "38,3", "5180", "337", "10,3", "2,63", "414", "53,9"], ["I", 4, "250x125", "250", "125", "10", "19", "70,73", "55,5", "7310", "538", "10,2", "2,76", "585", "86,0"], ["I", 4, "300x150", "300", "150", "8", "13", "61,58", "48,3", "9480", "588", "12,4", "3,09", "632", "78,4"], ["I", 5, "300x150", "300", "150", "10", "18,5", "83,47", "65,5", "12700", "886", "12,3", "3,26", "849", "118"], ["I", 5, "300x150", "300", "150", "11,5", "22", "97,88", "76,8", "14700", "1080", "12,2", "3,32", "978", "143"], ["I", 5, "350x150", "350", "150", "9", "15", "74,58", "58,5", "15200", "702", "14,3", "3,07", "870", "93,5"], ["I", 5, "350x150", "350", "150", "12", "24", "111,1", "87,2", "22400", "1180", "14,2", "3,26", "1280", "158"], ["I", 5, "400x150", "400", "150", "10", "18", "91,73", "72,0", "24100", "864", "16,2", "3,07", "1200", "115"], ["I", 5, "400x150", "400", "150", "12,5", "25", "122,1", "95,8", "31700", "1240", "16,1", "3,18", "1580", "165"], ["I", 5, "450x175", "450", "175", "11", "20", "116,8", "91,7", "39200", "1510", "18,3", "3,60", "1740", "173"], ["I", 5, "450x175", "450", "175", "13", "26", "146,1", "115", "48800", "2020", "18,3", "3,72", "2170", "231"], ["I", 5, "600x190", "600", "190", "13", "25", "169,4", "133", "98400", "2460", "24,1", "3,81", "3280", "259"], ["I", 5, "600x190", "600", "190", "16", "35", "224,5", "176", "130000", "3540", "24,1", "3,97", "4330", "373"], ["H", 4, "100x50", "100", "50", "5", "7", "11,85", "9,30", "187", "14,8", "3,98", "1,12", "37,5", "5,91"], ["H", 4, "100x100", "100", "100", "6", "8", "21,59", "16,9", "378", "134", "4,18", "2,49", "75,6", "26,7"], ["H", 4, "125x60", "125", "60", "6", "8", "16,69", "13,1", "409", "29,1", "4,95", "1,32", "65,5", "9,71"], ["H", 4, "125x125", "125", "125", "6,5", "9", "30,00", "23,6", "839", "293", "5,29", "3,13", "134", "46,9"], ["H", 4, "150x75", "150", "75", "5", "7", "17,85", "14,0", "666", "49,5", "6,11", "1,66", "88,8", "13,2"], ["H", 4, "150x100", "148", "100", "6", "9", "26,35", "20,7", "1000", "150", "6,17", "2,39", "135", "30,1"], ["H", 4, "150x150", "150", "150", "7", "10", "39,65", "31,1", "1620", "563", "6,40", "3,77", "216", "75,1"], ["H", 4, "175x90", "175", "90", "5", "8", "22,9", "18,0", "1210", "97,5", "7,26", "2,06", "138", "21,7"], ["H", 4, "175x175", "175", "175", "7,5", "11", "51,43", "40,4", "2900", "984", "7,50", "4,37", "331", "112"], ["H", 4, "200x100", "198", "99", "4,5", "7", "22,69", "17,8", "1540", "113", "8,25", "2,24", "156", "22,9"], ["H", 4, "200x100", "200", "100", "5,5", "8", "26,67", "20,9", "1810", "134", "8,23", "2,24", "181", "26,7"], ["H", 4, "200x150", "194", "150", "6", "9", "38,11", "29,9", "2630", "507", "8,30", "3,65", "271", "67,6"], ["H", 4, "200x200", "200", "200", "8", "12", "63,53", "49,9", "4720", "1600", "8,62", "5,02", "472", "160"], ["H", 4, "250x125", "248", "124", "5", "8", "31,99", "25,1", "3450", "255", "10,4", "2,82", "278", "41,1"], ["H", 4, "250x125", "250", "125", "6", "9", "36,97", "29,0", "3960", "294", "10,4", "2,82", "317", "47,0"], ["H", 4, "250x175", "244", "175", "7", "11", "55,49", "43,6", "6040", "984", "10,4", "4,21", "495", "112"], ["H", 4, "250x250", "250", "250", "9", "14", "91,43", "71,8", "10700", "3650", "10,8", "6,32", "860", "292"], ["H", 5, "300x150", "298", "149", "5,5", "8", "40,80", "32,0", "6320", "442", "12,4", "3,29", "424", "59,3"], ["H", 5, "300x150", "300", "150", "6,5", "9", "46,78", "36,7", "7210", "508", "12,4", "3,29", "481", "67,7"], ["H", 5, "300x200", "294", "200", "8", "12", "71,05", "55,8", "11100", "1600", "12,5", "4,75", "756", "160"], ["H", 5, "300x300", "300", "300", "10", "15", "118,5", "93,0", "20200", "6750", "13,1", "7,55", "1350", "450"], ["H", 5, "350x175", "346", "174", "6", "9", "52,45", "41,2", "11000", "791", "14,5", "3,88", "638", "91,0"], ["H", 5, "350x175", "350", "175", "7", "11", "62,91", "49,4", "13500", "984", "14,6", "3,96", "771", "112"], ["H", 5, "350x250", "340", "250", "9", "14", "99,53", "78,1", "21200", "3650", "14,6", "6,05", "1250", "292"], ["H", 5, "350x350", "350", "350", "12", "19", "171,9", "135", "39800", "13600", "15,2", "6,89", "2280", "776"], ["H", 5, "400x200", "396", "199", "7", "11", "71,41", "56,1", "19800", "1450", "16,6", "4,50", "999", "145"], ["H", 5, "400x200", "400", "200", "8", "13", "83,37", "65,4", "23500", "1740", "16,8", "4,56", "1170", "174"], ["H", 5, "400x300", "390", "300", "10", "16", "133,3", "105", "37900", "7200", "16,9", "7,35", "1940", "480"], ["H", 5, "400x400", "400", "400", "13", "21", "218,7", "172", "66600", "22400", "17,5", "10,1", "3330", "1120"], ["H", 5, "400x400", "414", "405", "18", "28", "295,4", "232", "92800", "31000", "17,7", "10,2", "4480", "1530"], ["H", 5, "400x400", "428", "407", "20", "35", "360,7", "283", "119000", "39400", "18,2", "10,4", "5570", "1930"], ["H", 5, "400x400", "458", "417", "30", "50", "528,6", "415", "187000", "60500", "18,8", "10,7", "8170", "2900"], ["H", 5, "400x400", "498", "432", "45", "70", "770,1", "605", "298000", "94400", "19,7", "11,1", "12000", "4370"], ["H", 5, "450x200", "446", "199", "8", "12", "82,97", "65,1", "28100", "1580", "18,4", "4,36", "1260", "159"], ["H", 5, "450x200", "450", "200", "9", "14", "95,43", "74,9", "32900", "1870", "18,6", "4,43", "1460", "187"], ["H", 5, "450x300", "440", "300", "11", "18", "153,9", "121", "54700", "8110", "18,9", "7,26", "2490", "540"], ["H", 5, "500x200", "496", "199", "9", "14", "99,29", "77,9", "40800", "1840", "20,3", "4,31", "1650", "185"], ["H", 5, "500x200", "500", "200", "10", "16", "112,3", "88,2", "46800", "2140", "20,4", "4,36", "1870", "214"], ["H", 5, "500x300", "482", "300", "11", "15", "141,2", "111", "58300", "6760", "20,3", "6,92", "2420", "450"], ["H", 5, "500x300", "488", "300", "11", "18", "159,2", "125", "68900", "8110", "20,8", "7,14", "2820", "540"], ["H", 5, "600x200", "596", "199", "10", "15", "117,8", "92,5", "66600", "1980", "23,8", "4,10", "2240", "199"], ["H", 5, "600x200", "600", "200", "11", "17", "131,7", "103", "75600", "2270", "24,0", "4,16", "2520", "227"], ["H", 5, "600x300", "582", "300", "12", "17", "169,2", "133", "98900", "7660", "24,2", "6,73", "3400", "511"], ["H", 5, "600x300", "588", "300", "12", "20", "187,2", "147", "114000", "9010", "24,7", "6,94", "3890", "601"], ["H", 5, "600x300", "594", "302", "14", "23", "217,1", "170", "134000", "10600", "24,8", "6,98", "4500", "700"], ["H", 5, "700x300", "692", "300", "13", "20", "207,5", "163", "168000", "9020", "28,5", "6,59", "4870", "601"], ["H", 5, "700x300", "700", "300", "13", "24", "231,5", "182", "197000", "10800", "29,2", "6,83", "5640", "721"], ["H", 5, "800x300", "792", "300", "14", "22", "239,5", "188", "248000", "9920", "32,2", "6,44", "6270", "661"], ["H", 5, "800x300", "800", "300", "14", "26", "263,5", "207", "286000", "11700", "33,0", "6,67", "7160", "781"], ["H", 5, "900x300", "890", "299", "15", "23", "266,9", "210", "339000", "10300", "35,6", "6,20", "7160", "687"], ["H", 5, "900x300", "900", "300", "16", "28", "305,8", "240", "404000", "12600", "36,4", "6,43", "8990", "842"], ["H", 5, "900x300", "912", "302", "18", "34", "360,1", "283", "491000", "15700", "36,9", "6,59", "10800", "1040"], ["H", 5, "900x300", "918", "303", "19", "37", "387,4", "304", "535000", "17200", "37,2", "6,67", "11700", "1140"]];
+const lessons=[["0", "10", "Vì sao kết cấu thép phù hợp với công trình vượt nhịp lớn?", ["Cường độ và trọng lượng", "Thép có cường độ cao nên với cùng nội lực có thể dùng tiết diện nhỏ. Khi nhịp tăng, tự trọng chiếm phần đáng kể trong tải trọng. Giảm tự trọng giúp giảm nội lực và phản lực truyền xuống cột, móng."], ["Chế tạo và lắp dựng", "Cấu kiện có thể gia công trong xưởng, kiểm soát kích thước rồi ghép tại hiện trường. Lợi thế này phụ thuộc vào kích thước vận chuyển, vị trí mối nối và khả năng giữ ổn định trong từng giai đoạn lắp."], ["Giới hạn", "Tiết diện nhỏ thường mảnh. Dầm có thể võng lớn hoặc mất ổn định trước khi vật liệu chảy. Vì vậy khi so sánh dầm đặc và giàn mái, cần xét chiều cao kiến trúc, độ cứng, hệ giằng và chi phí chế tạo nút."]], ["0", "17", "Phân tích hai nhược điểm chính của thép và cách hạn chế.", ["Ăn mòn", "Ẩm và môi trường xâm thực gây hao hụt chiều dày. Mất vật liệu làm giảm diện tích chịu lực, mô men quán tính và có thể làm bản mỏng dễ mất ổn định. Chi tiết giữ nước cần được chú ý khi cấu tạo."], ["Nhiệt độ cao", "Thép không cháy nhưng khi nóng, độ cứng và cường độ suy giảm. Cấu kiện có thể biến dạng lớn, mất ổn định hoặc phát sinh nội lực do giãn nở bị cản trở."], ["Liên hệ", "Bố trí thoát nước, chọn lớp bảo vệ phù hợp và lập kế hoạch kiểm tra ăn mòn. Khi có yêu cầu chịu lửa, xem xét bọc bảo vệ hoặc sơn trương nở theo thiết kế. Hai yêu cầu bảo vệ phải được xét riêng."]], ["1", "39", "Vẽ và giải thích biểu đồ ứng suất – biến dạng khi kéo thép mềm.", ["Đàn hồi", "Trục ngang là ε = ΔL/L₀, trục đứng là σ = N/A₀. Đoạn thẳng đầu có độ dốc E, ứng suất tỉ lệ với biến dạng. Dỡ tải trong miền đàn hồi thì mẫu gần như trở về chiều dài ban đầu."], ["Chảy và củng cố", "Khi đạt giới hạn chảy fy, biến dạng dẻo tăng rõ, ứng suất có thể gần như không đổi trên thềm chảy. Tiếp tục kéo, vật liệu củng cố, ứng suất danh nghĩa tăng tới giới hạn bền fu. Với thép không có thềm rõ cần dùng giới hạn quy ước thích hợp."], ["Thắt cổ và đứt", "Sau tải cực đại, biến dạng tập trung ở đoạn thắt. Lực kéo giảm nên σ tính theo diện tích ban đầu giảm đến đứt. Trên hình phải đánh dấu E, fy, fu và điểm đứt. Không gọi fu là giới hạn bắt đầu chảy."]], ["1", "41", "Phân biệt độ cứng, độ bền, độ dẻo và độ dai. Vì sao thép có thể phá hoại giòn?", ["Bền và cứng", "Giới hạn chảy và giới hạn bền phản ánh các mốc chịu ứng suất. Mô đun E đặc trưng độ cứng vật liệu trong miền đàn hồi. Hai dầm cùng I và E có độ võng đàn hồi gần nhau dưới cùng tải, dù fy khác nhau."], ["Dẻo và dai", "Độ dẻo thể hiện khả năng có biến dạng dư trước khi đứt, thường xem qua độ giãn dài. Độ dai phản ánh khả năng hấp thụ năng lượng. Kết quả va đập phải gắn với nhiệt độ và kiểu mẫu thử."], ["Phá hoại giòn", "Nứt có thể phát triển nhanh khi biến dạng dẻo bị hạn chế. Nhiệt độ thấp, khuyết tật, thay đổi tiết diện đột ngột và trạng thái ứng suất phức tạp làm tăng nguy cơ. Cần chọn vật liệu đúng điều kiện làm việc và hạn chế tập trung ứng suất."]], ["1", "52", "Trình bày phương pháp trạng thái giới hạn và cách chọn số liệu tính.", ["Nhóm chịu lực", "Kiểm tra khả năng chịu tác động bất lợi như chảy, đứt, mất ổn định toàn cấu kiện hoặc cục bộ. So sánh hiệu ứng tải với sức kháng tương ứng. Cần nhận diện đúng dạng phá hoại để chọn công thức."], ["Nhóm sử dụng", "Kiểm tra độ võng, chuyển vị hoặc dao động có ảnh hưởng công năng. Tải và tổ hợp phải phù hợp với phép kiểm tra. Tránh lấy ngay tải đã nhân hệ số cho kiểm tra bền để tính mọi chuyển vị."], ["Trình tự tra", "Xác định sản phẩm, mác và chiều dày → lấy fy, fu → xác định γm và cường độ tính toán theo Bảng 2–3 → tra γc theo Bảng 1. Phân biệt hệ số của tải, vật liệu và điều kiện làm việc để tránh nhân hai lần."]], ["1", "47", "Đọc bảng thép hình như thế nào để chọn đúng đặc trưng tiết diện?", ["Nhận dạng", "Đọc loại I, H hoặc L, kích thước danh nghĩa và kích thước thực. Cùng tên cỡ có thể có nhiều chiều dày. Ghi lại chiều dày bụng, cánh và khối lượng một mét của chính dòng đã chọn."], ["Chọn đại lượng", "A dùng cho ứng suất dọc trục. I đặc trưng phân bố diện tích quanh trục, đi vào EI khi xét độ võng. W = I/ymax dùng cho ứng suất uốn đàn hồi. i = √(I/A) dùng khi tính độ mảnh."], ["Đơn vị và trục", "Đọc hình trục trước khi lấy số. 1 cm² = 100 mm², 1 cm³ = 1 000 mm³, 1 cm⁴ = 10 000 mm⁴. Với thép góc, trục chính có thể nghiêng so với hai cạnh. Không lấy bán kính lớn cho cả hai phương."]], ["2", "60", "So sánh liên kết hàn và liên kết bu lông.", ["Truyền lực", "Hàn tạo vùng vật liệu liên tục giữa các bộ phận. Bu lông thông thường truyền lực ngang qua thân và thành lỗ sau khi tiếp xúc. Liên kết ma sát dùng lực ép giữa các bề mặt do bu lông được căng trước."], ["Cấu tạo", "Hàn không cần khoan lỗ nhưng có biến dạng và ứng suất dư do nhiệt. Bu lông thuận tiện khi lắp dựng hoặc thay thế, song cần khoảng trống thao tác, kiểm tra lỗ và phần tiết diện bị giảm yếu."], ["Lựa chọn", "Dầm tổ hợp có thể hàn trong xưởng, nối các đoạn bằng bu lông tại công trường. Khi trình bày cần giải thích bằng điều kiện chế tạo, vận chuyển, kiểm tra chất lượng và yêu cầu biến dạng ở mối nối."]], ["2", "75", "Phân biệt đường hàn đối đầu và hàn góc. Vì sao kiểm tra hai mặt cắt của hàn góc?", ["Đường truyền lực", "Mối nối đối đầu đặt mép hai bản nối tiếp nhau. Phải xác định mức ngấu và chiều dày tính toán. Với hàn góc, lực truyền qua vùng tiết diện hữu hiệu của đường hàn ở góc giữa hai chi tiết."], ["Hai mặt cắt", "Đường phá hoại có thể đi qua kim loại hàn hoặc biên nóng chảy. Hai mặt có cường độ và chiều dày hữu hiệu khác nhau. Chiều cao chân hàn hf không đồng nhất với chiều dày tính toán của mỗi mặt."], ["Cách kiểm tra", "Xác định chiều dài hữu hiệu, tra Bảng 41–42, Bảng 4 và C.1. Lập kiểm tra riêng cho mỗi mặt, xét cả lực và mô men nếu có lệch tâm. Mặt có tỷ số tác dụng trên sức kháng lớn hơn chi phối."]], ["2", "110", "Trình bày các dạng phá hoại của liên kết bu lông truyền lực dọc qua cắt và ép mặt.", ["Cắt thân", "Lực tương đối giữa các bản tạo lực cắt trên thân bu lông. Đếm số mặt cắt thực, xác định vị trí ren và diện tích theo điều khoản áp dụng. Số mặt cắt không nhất thiết bằng số bản thép."], ["Ép mặt và bản nối", "Thân bu lông tì lên thành lỗ, gây biến dạng cục bộ. Xét vật liệu và tổng chiều dày của các bản cùng truyền lực theo một phía. Kiểm tra thêm tiết diện thực qua lỗ, khoảng cách mép và khả năng xé bản."], ["Chọn số bu lông", "Với nhóm chịu lực đúng tâm và phân phối đều, lấy sức chịu nhỏ hơn giữa cắt và ép mặt sau các hệ số. Chia lực cho sức chịu một bu lông, làm tròn lên rồi kiểm tra bố trí. Nếu lệch tâm, xét thêm lực do mô men."]], ["2", "116", "Một nhóm bu lông chịu đồng thời lực cắt và mô men trong mặt phẳng được xét thế nào?", ["Quy lực", "Đưa tải về trọng tâm nhóm. Lực cắt V đặt lệch e sinh thêm M = Ve. Với nhóm bu lông giống nhau và giả thiết bản ghép cứng, phần trực tiếp trên mỗi bu lông là V/n."], ["Thành phần mô men", "Trong mô hình đàn hồi, lực do M trên bu lông i có phương vuông góc bán kính nối tới tâm nhóm. Độ lớn tỉ lệ ri, bằng Mri/Σrⱼ². Vẽ chiều quay để đặt dấu các thành phần."], ["Tổ hợp", "Cộng theo vectơ với phần V/n. Tìm bu lông có hợp lực lớn nhất, so với sức chịu cắt và ép mặt. Điểm xa tâm nhất có lực do M lớn nhưng chiều của hai thành phần cũng quyết định kết quả."]], ["2", "102", "Liên kết ma sát dùng bu lông cường độ cao khác liên kết tì thành lỗ ở đâu?", ["Trạng thái trước trượt", "Lực căng trước tạo lực ép giữa các bản. Lực ngang được truyền qua ma sát tại các mặt tiếp xúc. Khi đánh giá chống trượt, số mặt ma sát hữu hiệu là dữ liệu cần xác định."], ["Thông số chi phối", "Độ lớn lực căng, tình trạng bề mặt và quy trình kiểm soát quyết định sức kháng trượt. Tra Bảng 45 theo xử lý bề mặt, không lấy hệ số ma sát chung cho mọi mối nối."], ["Phân biệt", "Bu lông có cấp bền cao chưa đủ để mặc nhiên coi liên kết làm việc theo ma sát. Đề phải nêu hoặc cho phép giả thiết về căng trước và bề mặt. Đối chiếu ví dụ 13, trang 35 của tập ví dụ."]], ["3", "126", "So sánh hệ dầm đơn giản, phổ thông và phức tạp.", ["Đường truyền tải", "Hệ đơn giản có một cấp dầm đỡ sàn và truyền tải đến gối. Hệ phổ thông có dầm phụ đỡ sàn, dầm chính nhận phản lực dầm phụ. Hệ phức tạp có thêm cấp trung gian."], ["Quy tải", "Với tải mặt đều p và bề rộng truyền tải s, tải đường trên dầm đỡ sàn là ps, cộng tự trọng nếu đề chưa kể. Trên dầm chính, phản lực của dầm phụ là lực tập trung tại vị trí liên kết."], ["Lựa chọn", "Xét nhịp, khả năng chịu lực của sàn, chiều cao kiến trúc và số nút cần chế tạo. Khi vẽ, ghi rõ sàn → dầm phụ → dầm chính → cột. Tránh vừa cộng tải mặt vừa cộng lại toàn bộ phản lực do chính tải đó."]], ["3", "148", "Trình bày trình tự chọn và kiểm tra dầm thép hình chữ I.", ["Sơ đồ và nội lực", "Xác định gối, nhịp, tải tính toán, tải sử dụng và vị trí giữ cánh nén. Chỉ với dầm kê đơn chịu tải đều toàn nhịp mới dùng trực tiếp Mmax = qL²/8, Vmax = qL/2."], ["Chọn sơ bộ", "Với uốn đàn hồi một phương, ước tính W yêu cầu từ M/(fyd γc). Tra tiết diện có W phù hợp. Dùng khối lượng mét dài để bổ sung tự trọng nếu thiếu, sau đó cập nhật nội lực."], ["Kiểm tra", "Kiểm tra ứng suất pháp do uốn, ứng suất tiếp ở bụng và tác dụng kết hợp tại vị trí cần thiết. Xét ổn định tổng thể, cục bộ, tải tập trung và độ võng. Một tiết diện đủ W vẫn có thể thiếu I hoặc thiếu giữ ngang."]], ["3", "158", "Phân biệt mất ổn định tổng thể và cục bộ của dầm.", ["Tổng thể", "Cánh chịu nén có xu hướng chuyển vị ngang, tiết diện dầm có thể xoắn kèm uốn ngang. Đoạn không được giữ ngang, vị trí đặt tải và độ cứng chống xoắn đều quan trọng. Cần biết cánh nào đang chịu nén."], ["Cục bộ", "Một phần bản cánh hoặc ô bụng bị oằn trong khi trục dầm có thể chưa lệch đáng kể. Xét bề rộng tự do trên chiều dày cánh, chiều cao hữu hiệu trên chiều dày bụng, ứng suất và sườn tăng cứng."], ["Phân biệt biện pháp", "Giữ ngang cánh nén làm giảm đoạn mất ổn định tổng thể. Tăng chiều dày bản hoặc bố trí sườn thích hợp tác động trực tiếp tới ổn định cục bộ. Không coi mọi điểm đặt tải là điểm giằng."]], ["3", "153", "Khi nào chọn dầm tổ hợp hàn và cần kiểm tra gì?", ["Lý do chọn", "Khi thép cán sẵn không đáp ứng nhịp, tải hoặc giới hạn hình học, có thể tổ hợp hai cánh với bản bụng. Đưa diện tích cánh ra xa trục trung hòa tăng mô men quán tính nhưng làm bụng cao và mảnh hơn."], ["Sơ bộ", "Chọn h, tw, bf, tf. Tính A, trọng tâm, I bằng định lý chuyển trục và W ở hai biên. Cập nhật tự trọng. Cánh chủ yếu chịu ứng suất pháp do uốn, bụng truyền phần lớn lực cắt."], ["Kiểm tra", "Ngoài các điều kiện của dầm, phải xét truyền lực trượt dọc giữa cánh và bụng, ổn định ô bản, ép cục bộ ở gối và nơi đặt lực. Xem riêng vùng có tải tập trung trước khi quyết định sườn."]], ["4", "181", "Vì sao cột nén đúng tâm phải kiểm tra cả bền và ổn định?", ["Bền tiết diện", "Kiểm tra ứng suất do lực nén trên diện tích phù hợp. Điều kiện này xét khả năng vật liệu tại tiết diện, chưa phản ánh chiều dài thanh hoặc cách giữ ngang."], ["Ổn định thanh", "Sai lệch hình học và độ võng làm xuất hiện mô men phụ. Thanh mảnh có thể mất ổn định khi ứng suất trung bình còn thấp. Hệ số φ xét sự suy giảm sức kháng phụ thuộc độ mảnh quy ước và loại tiết diện."], ["Trình tự", "Xác định Lₑₓ, Lₑᵧ và ix, iy. Tính độ mảnh, tra φ cho từng trục, xét trường hợp bất lợi. Kiểm tra thêm giới hạn độ mảnh, ổn định cục bộ cánh và bụng. Không dùng riêng N/A để kết luận."]], ["4", "190", "Phân biệt chiều dài hình học, chiều dài tính toán và độ mảnh quy ước.", ["Chiều dài", "L là khoảng cách hình học theo sơ đồ. Lₑ = μL là chiều dài tính toán phụ thuộc khả năng ngăn chuyển vị và xoay của hai đầu. Cùng cột có thể có hai chiều dài tính toán do hệ giằng khác nhau."], ["Độ mảnh", "i = √(I/A) có đơn vị chiều dài. λ = Lₑ/i không thứ nguyên. Lập hai cột x và y, đổi về cùng đơn vị. Trục có i nhỏ hơn chưa chắc bất lợi nếu được giằng dày hơn."], ["Tra bảng", "Tính độ mảnh quy ước theo biểu thức của tiêu chuẩn, λ̄ = λ√(fyd/E) trong bài nén đúng tâm. Xác định đường cong từ Bảng 7, sau đó tra D.1. Độ mảnh hình học dùng để so giới hạn ở Bảng 33."]], ["4", "202", "Thế nào là tiết diện cột hợp lý? Nén lệch tâm thay đổi bài toán ra sao?", ["Phân bố vật liệu", "Với cột nén đúng tâm, mong muốn hai phương có mức huy động ổn định gần nhau. Điều kiện sơ bộ Lₑₓ/ix ≈ Lₑᵧ/iy giúp phân bổ vật liệu. Tiết diện đối xứng hình học chưa bảo đảm hai phương có độ mảnh bằng nhau."], ["Lệch tâm", "Lực dọc lệch trọng tâm sinh M = Ne. Ứng suất pháp do nén và uốn cộng ở một biên, trừ ở biên kia. Dấu mô men quyết định phía chịu nén lớn. Độ võng còn có thể tăng mô men tác dụng."], ["Điều kiện riêng", "Phân biệt kiểm tra bền tiết diện, ổn định trong mặt phẳng uốn và ngoài mặt phẳng. Xác định độ lệch tâm tương đối và hệ số hình dạng trước khi tra φe. Xem ví dụ 5 trang 14, phần này bổ sung cho slide nén đúng tâm."]], ["5", "13", "Vì sao thanh giàn thường được tính chịu lực dọc? Khi nào phải xét mô men?", ["Mô hình", "Với thanh thẳng, nút lý tưởng là khớp và tải đặt vào nút, từng thanh chỉ có lực ở hai đầu. Cân bằng làm hai lực cùng phương trục thanh, ngược chiều. Thanh chịu kéo hoặc nén."], ["Sai khác thực tế", "Tải đặt giữa hai nút gây uốn cục bộ. Trục thanh không đồng quy ở nút tạo mô men lệch tâm. Liên kết có độ cứng xoay cũng có thể gây mô men phụ. Cần nêu giả thiết trước khi dùng mô hình lực dọc."], ["Hệ quả", "Xác định dấu lực theo tổ hợp tải. Cánh trên thường nén dưới tải trọng xuống nhưng có thể đảo dấu khi tải đổi chiều. Chỉ rõ điểm giữ trong và ngoài mặt phẳng để kiểm tra thanh nén."]], ["5", "13", "Trình bày trình tự chọn thanh giàn bằng hai thép góc.", ["Chọn sơ bộ", "Đọc N, chiều dài tính toán hai phương và mác thép. Nếu nén, giả thiết φ để ước tính diện tích tổng, chia cho hai khi chọn hai góc giống nhau. Với thanh kéo, chú ý phần diện tích bị giảm do lỗ."], ["Tính tiết diện ghép", "Tra A, vị trí trọng tâm và mô men quán tính của từng góc. Xét bề dày bản mã và khoảng cách tới trục chung. Dùng I = Σ(Iᵢ + Aᵢdᵢ²), rồi i = √(I/A). Không lấy bán kính quán tính của một góc làm của cả cặp."], ["Kiểm tra", "Xác định độ mảnh từng phương, tra φ với thanh nén rồi kiểm tra sức chịu, giới hạn độ mảnh và liên kết vào bản mã. Phân biệt chiều dài giữa nút giàn với khoảng cách điểm giữ ngoài mặt phẳng."]]];const practice=[["0", "Tự luyện · Chọn phương án mái", "0", "1 A.1 B.1", "Nhà xưởng cần vượt nhịp lớn, lắp nhanh, môi trường ẩm. Nêu lý do chọn thép và hai yêu cầu bảo vệ.", "Tự trọng nhỏ và khả năng chế tạo trước có lợi cho nhịp lớn. Xét chống ăn mòn do môi trường ẩm, bảo vệ chịu lửa theo yêu cầu sử dụng và giữ ổn định khi lắp."], ["1", "Tự luyện · Đọc tiết diện H", "0", "H B.1 B.8", "Tra H100×100 có bụng 6 mm, cánh 8 mm. Kiểm tra ix từ A và Ix.", "Bảng 4 → A = 21,59 cm², Ix = 378 cm⁴. ix = √(378/21,59) ≈ 4,18 cm. Khối lượng 16,9 kg/m."], ["1", "Tự luyện · Đổi đơn vị", "0", "I B.2 2 3", "Tra I300×150, bụng 8 mm, cánh 13 mm. Đổi Ix và Zx sang mm.", "Ix = 9 480 cm⁴ = 94 800 000 mm⁴. Zx = 632 cm³ = 632 000 mm³. Không lấy dòng có bụng 10 mm."], ["2", "VD6a · Cường độ hàn đối đầu", "20", "4 C.1 2 3 B.2", "Phân biệt cường độ kéo và cắt của đường hàn đối đầu.", "Mác và chiều dày → cường độ cơ bản → điều kiện kiểm tra chất lượng → cường độ đường hàn."], ["2", "VD6b · Hàn chịu kéo", "20", "4 B.2 1", "Kiểm tra mối hàn chịu lực kéo. File gốc có hai đề cùng số 6.", "Xác định chiều dài tính toán và chiều dày → lập diện tích hữu hiệu → so ứng suất với cường độ."], ["2", "VD7 · Hàn đối đầu chịu M và Q", "21", "4 1 B.2", "Xét đồng thời mô men và lực cắt trên mối nối.", "Tính đặc trưng tiết diện → ứng suất từng thành phần → kiểm tra tại cùng điểm."], ["2", "VD8 · Thép góc nối bản thép", "24", "L 41 42 4 C.1", "Phân phối lực cho đường hàn phía sống và mép thép góc.", "Tra trọng tâm thép góc → cân bằng lực và mô men → chiều dài hàn hữu hiệu → cấu tạo."], ["2", "VD9 · Hàn bản thép vào cột", "25", "41 42 C.1 4", "Nhóm đường hàn chịu lực lệch tâm.", "Đưa lực về tâm nhóm → M = Qe → tính thành phần do Q và M → tổ hợp ở điểm bất lợi."], ["2", "VD10 · Sức chịu bu lông", "26", "5 C.4 C.5 C.6 44", "Phân biệt diện tích và cường độ khi cắt, kéo, ép mặt.", "Cấp bền → diện tích thân và ren → số mặt cắt → chiều dày bản chịu ép → so sánh."], ["2", "VD11 · Nối bản bằng bản ốp", "28", "43 44 C.4 C.5 C.6", "Chọn số bu lông và kiểm tra bố trí bản ghép.", "Xét từng phía mối nối → lấy sức chịu chi phối → làm tròn số bu lông → kiểm tra mép và tiết diện thực."], ["2", "VD12 · Vai cột chịu lực lệch tâm", "33", "43 44 5 C.6", "Tìm bu lông bất lợi của nhóm.", "Tìm trọng tâm → V/n và Mri/Σr² → cộng vectơ → so sức chịu và kiểm tra khoảng cách."], ["2", "VD13 · Liên kết ma sát", "35", "45 C.4 C.6 L", "Hai thép góc nối bản mã bằng bu lông có kiểm soát lực căng.", "Xử lý bề mặt → hệ số ma sát → lực căng → số mặt truyền lực → kiểm tra chống trượt."], ["3", "VD1 · Dầm thép định hình", "1", "I 1 2 12 F.1", "Dầm kê đơn L = 6,6 m, q = 32 kN/m chưa kể tự trọng.", "M₀ = 32×6,6²/8 = 174,24 kN·m. V₀ = 105,6 kN. Chọn tiết diện sơ bộ, cộng tự trọng theo tổ hợp rồi kiểm tra lại."], ["3", "VD2 · Dầm tổ hợp hàn", "3", "12 13 14 F.1 41 42", "Chọn tiết diện từ bản bụng và hai bản cánh.", "Chọn h, tw, bf, tf → A, I, W → nội lực → bền, ổn định, độ võng và liên kết cánh–bụng."], ["4", "VD3 · Chiều dài tính toán cột", "9", "31 32 G.1 33", "Xác định riêng điều kiện giữ trong và ngoài mặt phẳng.", "Vẽ sơ đồ từng trục → chọn μ → Lₑ = μL → đối chiếu vị trí giằng."], ["4", "VD5 · Cột nén lệch tâm", "14", "D.2 D.3 D.4 9 10", "Kiểm tra tiết diện cột khi đồng thời có N và M.", "e = M/N → độ lệch tâm tương đối → hệ số hình dạng → ổn định trong và ngoài mặt phẳng."], ["4", "Ví dụ cuối bài giảng · Cột đặc", "203", "H 7 D.1 9 10 33", "Thiết kế cột đặc chịu nén đúng tâm theo slide 203–208.", "Tính A, ix, iy → xét hai phương → tra hệ số ổn định → kiểm tra cục bộ bụng, cánh."], ["5", "VD4 · Thanh giàn nén", "13", "L 25 26 7 D.1 33", "N = −854 kN, chiều dài tính toán hai phương 150 cm, dùng thép góc đều cạnh.", "Đổi 150 cm = 1 500 mm → chọn cặp góc → tính i của tiết diện ghép → tra φ → kiểm tra nén. Đề và lời giải trong PDF dùng mức cường độ khác nhau, cần thống nhất trước khi thay số."]];
+const steelFormulas=[["01", "Trọng lượng bản thân", "g = m × 9,81 / 1 000", "m là khối lượng thép tính theo kg/m. g tính theo kN/m, chưa nhân hệ số tải trọng. Đừng cộng lần hai khi đề đã kể tự trọng.", "I H B.1", "0"], ["013", "Quy tải mặt về dầm", "q = p × s", "p (kN/m²) là tải mặt đều, s (m) là bề rộng truyền tải. q (kN/m) chưa gồm tự trọng dầm. Không thay tùy ý các phản lực tập trung bằng tải đều.", "B.1", "0"], ["012345", "Đổi đơn vị khi thay số", "1 kN·m = 10⁶ N·mm   ·   1 MPa = 1 N/mm²~1 cm² = 10² mm²   ·   1 cm³ = 10³ mm³~1 cm⁴ = 10⁴ mm⁴   ·   1 kN/m = 1 N/mm", "Chọn một hệ đơn vị trước khi thay số. Kiểm tra đơn vị của bảng thép hình.", "I H L", "0"], ["145", "Ứng suất dọc trục", "σ = N/A", "Giá trị trung bình trên tiết diện đang xét, N tính bằng N và A bằng mm². Dùng diện tích thực khi điều khoản yêu cầu trừ lỗ.", "1", "0"], ["1", "Biến dạng và định luật Hooke", "ε = ΔL/L₀   ·   σ = Eε~ΔL = NL₀/(EA)", "Thanh thẳng chịu lực dọc không đổi trong miền đàn hồi tuyến tính, E và A không đổi. ε không có đơn vị.", "B.1", "0"], ["12345", "Cường độ tính toán theo chảy và bền", "fyd = fy/γm   ·   fud = fu/γm", "fy, fu tính bằng MPa. Tra đúng tiêu chuẩn sản phẩm, mác và chiều dày. γm là hệ số độ tin cậy của vật liệu.", "2 3 B.2 B.8 B.9", "24"], ["123", "Cường độ chịu trượt của thép cơ bản", "fv = 0,58fy/γm = 0,58fyd", "Dùng cho thép cơ bản trong phạm vi Bảng 2. Bu lông và đường hàn có cường độ riêng.", "2 3", "24"], ["1345", "Diện tích và trọng tâm tiết diện ghép", "A = ΣAᵢ   ·   ȳ = Σ(Aᵢyᵢ)/A~x̄ = Σ(Aᵢxᵢ)/A", "Chia tiết diện thành các phần không chồng lấn. Dùng cùng mốc đo cho mọi tọa độ.", "I H L", "0"], ["1345", "Mô men quán tính · chuyển trục", "Ix = Σ(Ixᵢ + Aᵢdᵢ²)", "Ixᵢ lấy qua trọng tâm phần i, song song với trục x. dᵢ là khoảng cách vuông góc giữa hai trục. Kết quả mm⁴.", "I H L", "0"], ["13", "Mô men chống uốn đàn hồi", "Wx = Ix/ymax   ·   Wy = Iy/xmax", "W có đơn vị mm³. Tiết diện không đối xứng cần xét riêng hai biên. Dùng đặc trưng thực nếu có giảm yếu.", "I H", "0"], ["2", "Hàn đối đầu chịu lực dọc", "N/(t Lw fw γc) ≤ 1", "Mối hàn chịu lực đúng tâm. t là chiều dày tính toán, Lw là chiều dài hữu hiệu, fw chọn theo kéo hoặc nén và điều kiện kiểm tra chất lượng.", "4 1", "101"], ["2", "Hàn góc chịu lực đúng tâm", "N ≤ hf Lw γc × min(βf fwf, βs fws)", "Công thức 176–177. hf là chiều cao chân hàn. Lw là tổng chiều dài tính toán các đường hàn cùng làm việc. Kiểm tra cả kim loại hàn và biên nóng chảy.", "41 42 4 C.1", "102"], ["2", "Một bu lông chịu cắt", "Nvb = fvb Ab nv γb γc", "Công thức 186. Ab là diện tích thân nguyên, nv là số mặt cắt tính toán. Nếu dùng MPa và mm² thì Nvb tính bằng N.", "C.4 C.6 44 1", "106"], ["2", "Ép mặt bản thép tại bu lông", "Ncb = fcb db Σt γb γc", "Công thức 187. db là đường kính thân. Σt là tổng chiều dày nhỏ nhất của nhóm bản cùng trượt về một phía.", "C.5 44 1", "106"], ["2", "Một bu lông chịu kéo", "Ntb = ftb Abn γc", "Công thức 188. Abn là diện tích phần ren. Kiểm tra thêm tương tác khi đồng thời chịu cắt và kéo.", "C.4 C.6 1", "106"], ["2", "Số bu lông chịu cắt và ép mặt", "Nmin = min(Nvb, Ncb)~n ≥ N/Nmin", "Nhóm truyền lực qua trọng tâm, phân phối đều. Làm tròn lên, xét quy định về liên kết dài và kiểm tra khoảng cách mép.", "43 44", "107"], ["2", "Nhóm bu lông chịu lực lệch tâm", "M = Ve   ·   Fᵢ,V = V/n~Fᵢ,M = M rᵢ / Σrⱼ²", "Nhóm bu lông giống nhau. Thành phần do M vuông góc bán kính. Cộng vectơ với V/n, kiểm tra hợp lực lớn nhất với min(Nvb, Ncb).", "43 44", "107"], ["2", "Liên kết ma sát · chống trượt", "Vvb = ftb Abn μ/γh~nb ≥ N/(Vvb nf γb γc)", "Công thức 191–192 cho tải gây trượt qua tâm nhóm. nf là số mặt ma sát. Kiểm tra lại γb theo số bu lông sau làm tròn ở trang PDF 109.", "45 C.6 1", "108"], ["3", "Dầm kê đơn chịu tải đều", "Mmax = qL²/8   ·   Vmax = qL/2", "Tải đều trên toàn nhịp. M lớn nhất giữa nhịp, V lớn nhất ở gối. VD1 với q = 32 kN/m, L = 6,6 m → M = 174,24 kN·m, V = 105,6 kN trước khi cộng tự trọng.", "I", "0"], ["3", "Dầm kê đơn có lực giữa nhịp", "Mmax = PL/4   ·   Vmax = P/2", "Một lực tập trung P tại giữa nhịp, chưa kể tự trọng. Khi có nhiều tải, phải tổ hợp tại cùng tiết diện.", "I", "0"], ["3", "Chọn dầm và kiểm tra bền uốn", "Wyêu cầu = M/(fyd γc)~M/(Wn,min fyd γc) ≤ 1", "Dầm cấp 1 uốn một mặt phẳng chính. Dùng mô men chống uốn nhỏ nhất của tiết diện thực. M theo N·mm, W theo mm³.", "I H 1 2", "39"], ["3", "Bền cắt bản bụng", "τ = VS/(I tw) ≤ fv γc", "Dầm cấp 1. S là mô men tĩnh phần diện tích phía trên hoặc dưới điểm xét, I là mô men quán tính, tw là chiều dày bụng.", "2 1", "39"], ["3", "Ứng suất cục bộ dưới lực tập trung", "σloc = F/(Lef tw)", "Công thức 46. Lef là chiều dài phân bố quy ước, chọn theo đúng sơ đồ truyền lực ở trang gốc.", "13", "41"], ["3", "Ổn định tổng thể dầm", "Mx/(φb Wcx fyd γc) ≤ 1", "Dầm cấp 1 uốn một phương theo điều kiện ở điều 8.4. Wcx lấy với biên chịu nén. Tra φb theo sơ đồ giằng, tiết diện và tải.", "F.1 F.2 F.3", "47"], ["3", "Độ võng dầm kê đơn", "fmax = 5qL⁴/(384EI)   (tải đều)~fmax = PL³/(48EI)   (lực giữa nhịp)", "Dầm đàn hồi, EI không đổi, bỏ qua biến dạng cắt. Dùng tải sử dụng, q theo N/mm, L theo mm. So sánh với giới hạn đề quy định.", "B.1 I H", "0"], ["3", "Dầm I tổ hợp đối xứng", "A = 2bf tf + hw tw~Ix = tw hw³/12 + 2[bf tf³/12 + bf tf((hw + tf)/2)²]", "Hai cánh giống nhau. hw là chiều cao thông thủy của bụng, bf và tf là rộng và dày mỗi cánh. Bỏ qua phần kim loại hàn.", "12 13", "0"], ["45", "Bán kính quán tính tiết diện", "ix = √(Ix/A)   ·   iy = √(Iy/A)", "Nếu I theo cm⁴ và A theo cm², i tính bằng cm. Với thanh ghép, dùng I và A của toàn tiết diện ghép.", "H L", "0"], ["45", "Chiều dài tính toán và độ mảnh", "Lef = μL   ·   λx = Lef,x/ix   ·   λy = Lef,y/iy", "Xét điều kiện giữ từng phương. L và i phải cùng đơn vị. So λ với giới hạn tương ứng cho thanh kéo hoặc nén.", "25 26 31 32 33 34", "79"], ["45", "Bền kéo hoặc nén đúng tâm", "N/(An fyd γc) ≤ 1", "Công thức 4 với fy ≤ 440 MPa trong phạm vi điều 7.1.1.1. An là diện tích thực. Thanh góc liên kết một cánh cần kiểm tra điều khoản riêng.", "1 2", "26"], ["45", "Độ mảnh quy ước và hệ số ổn định", "λ̄ = λ√(fyd/E)~δ = 9,87(1 − α + βλ̄) + λ̄²~φ = [δ − √(δ² − 39,48λ̄²)]/(2λ̄²)", "Khi λ̄ ≥ 0,6. Tra α, β theo Bảng 7 hoặc φ theo D.1. Với đường a, b, c khi λ̄ lần lượt vượt 3,8, 4,4, 5,8 thì φ ≤ 7,6/λ̄². Khi λ̄ < 0,6, lấy φ = 1 cho a, b.", "7 D.1 B.1", "28"], ["45", "Ổn định thanh đặc nén đúng tâm", "N/(φ A fyd γc) ≤ 1", "Dùng diện tích nguyên A. Tính φ riêng theo từng trục. Kiểm tra thêm ổn định cục bộ và độ mảnh giới hạn.", "7 D.1 9 10 33", "28"], ["4", "Nén lệch tâm · ứng suất đàn hồi", "e = M/N   ·   σ = N/A ± M/W", "Một mặt phẳng uốn qua trục chính. Xét hai biên, dùng W của từng biên. Đây là bước phân tích ứng suất, còn phải kiểm tra ổn định nén uốn.", "D.2 D.3 D.4", "62"], ["5", "Nút giàn phẳng", "ΣFx = 0   ·   ΣFy = 0~Nx = N cos θ   ·   Ny = N sin θ", "Nút khớp lý tưởng. θ đo từ trục x. Giả thiết lực thanh hướng ra nút, kết quả âm là nén. Bắt đầu từ nút có tối đa hai ẩn độc lập.", "25", "0"], ["5", "Chọn sơ bộ thanh nén hai thép góc", "Ayêu cầu = N/(φgiả thiết fyd γc)~A một góc ≥ Ayêu cầu/2", "Hai góc giống nhau cùng làm việc. Chọn xong phải tính lại i, λ và φ của tiết diện ghép. VD4 trang 13 của tập ví dụ.", "L 25 26 D.1", "28"]];
+function formulaPage(){
+ const panel=$('chapterBody');
+ panel.innerHTML='<div class="between"><h2>Công thức Kết cấu thép</h2><small id="fcount"></small></div><label class="courseTitle">Lọc theo chương<select id="fchapter"><option value="">Tất cả các chương</option>'+units.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')+'</select></label><input id="fsearch" aria-label="Tìm công thức" placeholder="Tìm độ võng, bu lông, φ, Nvb…"><div id="fresults"></div>';
+ const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/[^a-z0-9α-ω]/g,'');
+ function filterFormulas(){
+ const chapter=$('fchapter').value,q=clean($('fsearch').value);
+ let count=0;
+ $('fresults').innerHTML=steelFormulas.map(([group,name,formula,note,keys,page],i)=>{
+ if(!group.includes(chapter)||!clean(name+' '+formula+' '+note+' '+keys).includes(q))return '';
+ count++;
+ return `<article class="guide"><div class="between"><small>CT ${i+1} · ${group.split('').map(v=>v==='0'?'Mở đầu':'Ch. '+v).join(' · ')}</small>${+page?linkS(6,page,'TCVN 5575:2024'):'<small>Công thức cơ bản</small>'}</div><h3>${name}</h3><pre style="font-size:clamp(16px,2vw,20px);overflow-wrap:anywhere">${formula.replaceAll('~','\n')}</pre><p>${note}</p><small>Bảng liên quan</small><div>${keys.split(' ').map(k=>'<button class="secondary" onclick="quickRef(this,\'f'+i+'\',\''+k+'\')">'+refLabel(k)+'</button>').join('')}</div><div id="quickf${i}"></div></article>`
+ }).join('')||'<p class="example">Không có kết quả. Thử chọn tất cả các chương hoặc đổi từ khóa.</p>';
+ $('fcount').textContent=count+' / '+steelFormulas.length+' mục';
+ }
+ $('fsearch').oninput=filterFormulas;$('fchapter').onchange=filterFormulas;filterFormulas()
+}
+
+const units=['Mở đầu · Đại cương','Chương 1 · Vật liệu và sự làm việc của thép','Chương 2 · Liên kết','Chương 3 · Dầm thép','Chương 4 · Cột thép','Chương 5 · Giàn thép'];
+const sources=['TCVN 7571-15:2019 · Thép I','TCVN 7571-16:2017 · Thép H','Chuyên đề liên kết · 70 trang','Tập ví dụ có lời giải · 37 trang','TCVN 7571-1:2019 · Thép góc đều cạnh L','Bài giảng Kết cấu thép · 208 trang','TCVN 5575:2024','Tài liệu tập huấn TCVN 5575:2024'];
+samples[2].parts[1]=steelFormulas.map(([c,t,f,n])=>[t,f.replaceAll('~','\n'),n]);
+const steel=db.steel??={chapter:0,draft:{},done:{},stars:[]};
+let view=0,onlyStars=false;
+const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/[×*]/g,'x').replace(/[^a-z0-9]/g,'');
+const linkS=(f,p,title)=>'<a class="fileLink" target="_blank" rel="noopener" href="'+f+'.pdf#page='+p+'">'+title+' · tr. '+p+' ↗</a>';
+function showSteel(v,chapter){
+ if(chapter!=null){steel.chapter=+chapter;save()}
+ view=v;onlyStars=false;
+ const ch=steel.chapter,accept=x=>ch<0||+x[0]===ch;
+ $('tag').textContent='Ôn cuối kỳ  /  Lý thuyết 3 điểm';
+ $('stats').textContent='5 chương + mở đầu   •   '+lessons.length+' câu tự luận   •   '+steelFormulas.length+' mục công thức   •   '+refs.length+' mục tra cứu';
+ $('tabs').innerHTML=['Lý thuyết','Công thức','Bài tập','Tra TCVN','Thép hình','Tài liệu','Ghi chú cũ'].map((t,pos)=>{const i=[0,6,1,2,3,4,5][pos];return '<button aria-pressed="'+(i===v)+'" onclick="'+(i===5?'tab=0;render()':'showSteel('+i+')')+'">'+t+'</button>'}).join('');
+ const total=Object.values(steel.done).filter(Boolean).length;
+ $('plan').innerHTML='<b>Lý thuyết đã ôn</b><progress max="'+lessons.length+'" value="'+total+'"></progress><small>'+total+'/'+lessons.length+' câu · '+steel.stars.length+' bảng đã lưu</small>';
+ const pick='<label class="courseTitle">Chọn chương<select onchange="showSteel(view,this.value)"><option value="-1">Tất cả các chương</option>'+units.map((u,i)=>'<option value="'+i+'">'+u+'</option>').join('')+'</select></label>';
+ const b=$('body');b.innerHTML=(v<3?pick:'')+'<div id="chapterBody"></div>';
+ if(v<3)b.querySelector('select').value=ch;
+ const panel=$('chapterBody');if(v===6)return formulaPage();
+ if(v===0){
+ panel.innerHTML='<div class="between"><h2>Ôn tự luận · 3 điểm</h2><button class="secondary" onclick="showSteel(2)">Tra bảng theo chương →</button></div><p class="muted"><a class="fileLink" href="Ket-cau-thep-Tu-luan.pdf" target="_blank">PDF 20 câu tự luận ↗</a> · Viết thử, mở đáp án rồi tự đánh dấu. Ba ý gợi nhớ là hướng ôn tập, chưa có thang điểm chính thức.</p>'+(ch===5||ch===-1?'<p class="example">Slide kết thúc ở phần cột. Chương giàn được biên soạn bổ sung theo ví dụ 4 và các bảng chiều dài, độ mảnh.</p>':'')+lessons.map(([unit,page,q,...tips],i)=>!accept([unit])?'':`<details class="guide" ${i===lessons.findIndex(accept)?'open':''}><summary><span class="num">${String(i+1).padStart(2,'0')}</span>${q}</summary><div class="inside">
+ <div class="between"><small>${units[unit]}</small>${linkS(unit==5?3:5,page,unit==5?'Ví dụ 4':'Slide')}</div>
+ <details><summary>Viết thử trước khi xem bài mẫu</summary><div class="inside"><textarea aria-label="Câu trả lời" placeholder="Viết câu trả lời tại đây…" oninput="steel.draft[${i}]=this.value;save()">${esc(steel.draft[i]||'')}</textarea><small>Tự lưu trên trình duyệt này</small></div></details>
+ <details ${i===lessons.findIndex(accept)?'open':''}><summary>Bài mẫu · 3 ý chính</summary><div class="inside">${tips.map(([a,t],n)=>'<b>'+(n+1)+'. '+a+'</b><p>'+t+'</p>').join('')}</div></details>
+ <label><input type="checkbox" onchange="steel.done[${i}]=this.checked;save();updateSteel()" ${steel.done[i]?'checked':''}>Đã tự trả lời được</label>
+ </div></details>`).join('')+'<button class="primary" onclick="showSteel(1)">Làm bài tập theo chương →</button>';
+ }else if(v===1){
+ panel.innerHTML='<h2>Bài tập và bảng cần tra</h2><p class="muted">Chọn số bảng để xem ngay tại đề. Các ví dụ giữ nguyên số trang và lời giải trong tài liệu. Hai bài số 6 được ký hiệu 6a và 6b.</p>'+practice.filter(accept).map(([u,t,p,ids,q,a],j)=>`<article class="guide"><small>${units[u]}</small><h3>${t}</h3><p>${q}</p><details><summary>${+p?'Trình tự giải':'Lời giải ngắn'}</summary><div class="inside">${a}</div></details>${+p?linkS(+p===203?5:3,p,'Mở đề và lời giải gốc'):''}<div class="row"><small>Bảng liên quan</small><div>${ids.split(' ').map(k=>'<button class="secondary" onclick="quickRef(this,'+j+',\''+k+'\')">'+refLabel(k)+'</button>').join('')}</div><div id="quick${j}"></div></div></article>`).join('');
+ }else if(v===2){
+ panel.innerHTML='<h2>Tra bảng TCVN</h2><input aria-label="Tìm bảng" id="findTable" placeholder="Thử D.1, bu long, 43, ổn định…" oninput="filterRefs()"><div id="filterbar"><button id="stars" onclick="onlyStars=!onlyStars;filterRefs()">★ Đã lưu</button><button onclick="showSteel(2,-1)">Bỏ bộ lọc</button><small id="match"></small></div><div id="matches"></div>';filterRefs()
+ }else if(v===3){
+ panel.innerHTML='<h2>Tra nhanh tiết diện I và H</h2><p class="muted">Theo Bảng 4 của từng tiêu chuẩn. Chọn theo kích thước thực và chiều dày. Mở dòng để xem đủ thông số.</p><div class="between">'+linkS(4,8,'Tra thép góc L')+linkS(4,9,'L cỡ lớn')+'</div><label class="courseTitle">Loại thép<select id="profile" onchange="profileSearch()"><option value="">I và H</option><option>I</option><option>H</option></select></label><input aria-label="Tìm thép hình" id="size" placeholder="Ví dụ H300x150, 298×149 hoặc I200" oninput="profileSearch()"><div id="profiles"></div>';profileSearch()
+ }else panel.innerHTML='<h2>Tài liệu gốc</h2><p class="muted">8 PDF dùng ngoại tuyến. Các bảng tra theo phiên bản trong tài liệu môn học.</p>'+[5,3,2,6,7,0,1,4].map(f=>'<article>'+linkS(f,1,sources[f])+'</article>').join('');
+}
+function updateSteel(){
+ let n=Object.values(steel.done).filter(Boolean).length;
+ $('plan').querySelector('progress').value=n;
+ $('plan').querySelector('small').textContent=n+'/'+lessons.length+' câu · '+steel.stars.length+' bảng đã lưu'
+}
+function refLabel(k){return ['I','H','L'].includes(k)?'Thép '+k:'Bảng '+k}
+function quickRef(btn,j,k){
+ let el=$('quick'+j);el.innerHTML=refCard(refs.find(r=>r[1]===k),true);el.scrollIntoView({block:'nearest'});
+}
+function refCard([ch,k,n,t,h],open=false){
+ const f=({I:0,H:1,L:4})[k]??6,star=steel.stars.includes(k);
+ return `<div class="ref"><div class="between"><span class="pill">${refLabel(k)} · ${sources[f]}</span><button data-star="${k}" onclick="starRef(this)">${star?'★ Đã lưu':'☆ Lưu'}</button></div><strong>${t}</strong><p>${h}</p>${linkS(f,n,'Mở PDF')}<details ${open?'open':''}><summary>Xem bảng tại đây</summary>${(f===6?[+n]:[+n,+n+1]).map(p=>'<a target="_blank" rel="noopener" href="'+f+'-'+p+'.jpg"><img loading="lazy" src="'+f+'-'+p+'.jpg" alt="Phóng to trang '+p+'"></a>').join('')}</details><small>Nhấn ảnh để phóng to. Số trang theo PDF.</small></div>`
+}
+function starRef(btn){
+ const k=btn.dataset.star;
+ steel.stars=steel.stars.includes(k)?steel.stars.filter(x=>x!==k):steel.stars.concat(k);
+ save();updateSteel();btn.textContent=steel.stars.includes(k)?'★ Đã lưu':'☆ Lưu';if(onlyStars)filterRefs()
+}
+function filterRefs(){
+ const q=norm($('findTable').value),ch=steel.chapter;
+ let found=refs.filter(([u,k,n,t,h])=>(ch<0||u.includes(String(ch)))&&(!onlyStars||steel.stars.includes(k))&&norm(refLabel(k)+' '+t+' '+h+' '+sources[({I:0,H:1,L:4})[k]??6]).includes(q));
+ const outside=!found.length&&q&&ch>=0&&!onlyStars;
+ if(outside)found=refs.filter(([u,k,n,t,h])=>norm(refLabel(k)+' '+t+' '+h+' '+sources[({I:0,H:1,L:4})[k]??6]).includes(q));
+ found.sort((a,b)=>Number(norm(b[1])===q)-Number(norm(a[1])===q));
+ $('match').textContent=found.length+' kết quả'+(outside&&found.length?' ở chương khác':'');$('stars').setAttribute('aria-pressed',onlyStars);
+ $('matches').innerHTML=found.map(r=>refCard(r)).join('')||'<p class="example">Không thấy bảng phù hợp. Thử chọn tất cả các chương hoặc bỏ lọc đã lưu.</p>'
+}
+function profileSearch(){
+ const q=norm($('size').value),k=$('profile').value;
+ const found=shapes.filter(([kind,p,size,h,b])=>(!k||kind===k)&&[kind+size,kind+h+'x'+b].some(s=>norm(s).includes(q)));
+ $('profiles').innerHTML='<p class="muted">'+found.length+' dòng · t₁ bụng, t₂ cánh (mm)</p>'+found.map(([kind,page,size,h,b,t,u,A,w,X,Y,ix,iy,Z,T])=>`<details class="guide"><summary>${kind}${size} · ${t} × ${u} mm · ${w} kg/m</summary><div class="inside">${kind==='H'&&['350','890'].includes(h)&&['350','299'].includes(b)?'<p class="example">Cần đối chiếu bản gốc. '+(h==='350'?'iy không khớp √(Iy/A).':'Zx không khớp 2Ix/H.')+'</p>':''}<b>H × B thực = ${h} × ${b} mm</b><p>A = ${A} cm² · Khối lượng ${w} kg/m</p><p>Ix = ${X} cm⁴ · Iy = ${Y} cm⁴<br>ix = ${ix} cm · iy = ${iy} cm<br>Zx = ${Z} cm³ · Zy = ${T} cm³</p>${linkS(kind==='H'?1:0,page,'Bảng 4 gốc')}</div></details>`).join('')
+}
+
+if(location.hash==="#ket-cau-thep"||location.hash==="#cong-thuc-thep"){db.current=2;tab=8;}render();if(location.hash==='#cong-thuc-thep')showSteel(6);
+const schedule=[
+[7,"15:30",90,"ECE3004","Kết cấu thép","MD-508, MD-509",2],
+[11,"13:30",90,"ECE3001","Nền móng","MD-706, MD-702",5],
+[12,"15:30",60,"ECE2010","Kỹ thuật điện","MD-706, MD-702",3],
+[13,"13:30",null,"ECE3083","Vật liệu tiên tiến trong xây dựng","MD-409, MD-410",null],
+[15,"15:30",40,"ECE3009","Quản lý dự án và rủi ro","MD-409, MD-410",1],
+[18,"08:30",60,"ECE3006","Địa chất công trình","MD-409, MD-410",4],
+[21,"08:30",90,"ECE3003","Kết cấu bê tông cốt thép","MD-409, MD-410",0]
+].map(([day,time,minutes,code,title,room,id])=>{
+ const date=String(day).padStart(2,'0')+'/01',start=Date.parse('2027-01-'+date.slice(0,2)+'T'+time+':00+07:00'),end=minutes?start+minutes*60000:null;
+ const finish=minutes?'–'+new Date(end+7*3600000).toISOString().slice(11,16):'';
+ const duration=minutes?minutes+' phút':'Chưa rõ thời lượng';
+ return {day,date,time,minutes,code,title,room,id,start,end,finish,duration,weekday:'Thứ '+(new Date(start).getUTCDay()+1),campus:'Mỹ Đình',closed:day===15}
+});
+function examClock(){
+ const now=Date.now(),next=schedule.find(x=>(x.end??x.start)>=now && x.end!==now);
+ $('examMini').textContent=next?next.date+' · '+next.time+' · '+next.title:'Đã kết thúc 7 ca thi';
+ if($('examScreen').hidden)return;
+ const diff=next?Math.ceil((next.start-now)/60000):0;
+ const countdown=diff<=0?(next.minutes?'Đang thi':'Đến giờ thi'):diff>=1440?'Còn '+Math.floor(diff/1440)+' ngày '+Math.floor(diff%1440/60)+' giờ':'Còn '+Math.floor(diff/60)+' giờ '+diff%60+' phút';
+ $('nextExam').innerHTML=next?`<div class="between"><small>${diff>0?'CA THI TIẾP THEO':'CA THI HIỆN TẠI'}</small><b>${countdown}</b></div><h2>${next.title}</h2><p>${next.weekday}, ${next.date}/2027 · ${next.time}${next.finish} · ${next.duration}</p><p>${next.campus} · ${next.room}</p><p>${next.closed?'<b>Trắc nghiệm · Không sử dụng tài liệu</b>':'Tự luận · Được sử dụng tài liệu'}</p>`:'Đã kết thúc 7 ca thi tháng 1/2027.';
+ const filter=$('examFilter').value;
+ const rows=schedule.filter(x=>filter==='all'||(filter==='future'?(x.end??x.start)>=now && x.end!==now:filter===x.campus));
+ $('examRows').innerHTML=rows.map(x=>{
+ const subject=x.id??all().findIndex(m=>m.title.trim().toLowerCase()===x.title.toLowerCase());
+ return `<article class="examRow ${x===next?'next':x.end!==null && x.end<=now?'past':''}">
+ <div class="examDate"><strong>${x.date}</strong><small>${x.weekday}</small><b>${x.time}${x.finish}</b><small>${x.end!==null && x.end<=now?'Đã qua':x.duration}</small></div>
+ <div><h3>${x.title} <small>· ${x.code}</small></h3>
+ <p><span >${x.campus}</span> · ${x.room}</p>
+ <p>${x.closed?'Trắc nghiệm · <span class="examWarn">Không sử dụng tài liệu</span>':'Tự luận · Được sử dụng tài liệu'}</p>
+ ${x.day===11?'<p><small>Excel chưa ghi trạng thái chốt trên Cổng.</small></p>':''}</div>
+ ${subject>=0?'<button onclick="chooseSubject('+subject+')">Ôn môn →</button>':''}</article>`
+ }).join('')||'<p>Không còn ca thi trong bộ lọc này.</p>';
+}
+function examRoute(){
+ const open=location.hash==='#lich-thi';
+ $('studyScreen').hidden=open;$('examScreen').hidden=!open;
+ $('plan').hidden=open;
+ if(open){if(!$('pick').querySelector('option[disabled]')){const o=new Option("Chọn môn để ôn tập","");o.disabled=true;$('pick').prepend(o)}$('pick').value="";window.scrollTo(0,0)}
+ else {$('pick').querySelector('option[disabled]')?.remove();$('pick').value=db.current;}
+ examClock()
+}
+function leaveExams(){
+ if(location.hash==='#lich-thi'){
+ history.replaceState(null,'',location.pathname+location.search);examRoute();window.scrollTo(0,0)
+ }
+}
+window.addEventListener('hashchange',examRoute);
+window.addEventListener('focus',examClock);
+setInterval(examClock,30000);
+examRoute();
+
+
+</script>
+</body></html>
+
+
+
